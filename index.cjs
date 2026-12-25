@@ -38,7 +38,13 @@ const languages = new Map(
 
 function loadLanguage(name) {
   // Curly and straight apostrophes count as the same, here and in proseLines.
-  const entries = JSON.parse(readFileSync(join(folder, name), "utf8").replaceAll("’", "'"));
+  const text = readFileSync(join(folder, name), "utf8").replaceAll("’", "'");
+  let entries;
+  try {
+    entries = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`languages/${name} has a punctuation mistake, such as a missing comma: ${error.message}`);
+  }
   return entries.map((entry) => ({
     ...entry,
     regex: toRegex(entry),
@@ -103,18 +109,34 @@ function proseLines(tokens, lines) {
   return result;
 }
 
-function selectEntries({ languages: wanted = [...languages.keys()], allow = [] }) {
-  if (!Array.isArray(wanted) || !Array.isArray(allow)) {
-    throw new Error("ai-tone-phrases: \"languages\" and \"allow\" must be lists");
-  }
-  return wanted.flatMap((language) => {
-    if (!languages.has(language)) {
-      throw new Error(
-        `ai-tone-phrases: unknown language "${language}", available: ${[...languages.keys()].join(", ")}`
-      );
+// Every mistake in the options stops with a message, so that a typing error
+// does not silently change what is checked. "severity" and "enabled" belong to
+// markdownlint itself.
+function checkOptionNames(rule, config, known) {
+  for (const name of Object.keys(config)) {
+    if (![...known, "severity", "enabled"].includes(name)) {
+      throw new Error(`${rule}: unknown option "${name}", available: ${known.join(", ") || "none"}`);
     }
-    return languages.get(language).filter((entry) => !allow.includes(entry.id));
-  });
+  }
+}
+
+function checkList(name, values, available) {
+  if (!Array.isArray(values)) {
+    throw new Error(`ai-tone-phrases: "${name}" must be a list`);
+  }
+  for (const value of values) {
+    if (!available.includes(value)) {
+      throw new Error(`ai-tone-phrases: unknown value "${value}" in "${name}", available: ${available.join(", ")}`);
+    }
+  }
+}
+
+function selectEntries(config) {
+  checkOptionNames("ai-tone-phrases", config, ["languages", "allow"]);
+  const { languages: wanted = [...languages.keys()], allow = [] } = config;
+  checkList("languages", wanted, [...languages.keys()]);
+  checkList("allow", allow, [...new Set([...languages.values()].flat().map((entry) => entry.id))]);
+  return wanted.flatMap((language) => languages.get(language)).filter((entry) => !allow.includes(entry.id));
 }
 
 const phrasesRule = {
@@ -163,9 +185,13 @@ function itemParagraphs(list) {
 const isList = (token) => token.type === "listOrdered" || token.type === "listUnordered";
 const isHeadingText = (token) => token.type === "atxHeadingText" || token.type === "setextHeadingText";
 
-// Marks that carry meaning, such as a tick in a support list, are not decoration.
-const openingEmoji =
-  /^[*_[\s]*(?![✅❌❎✔✖☑⚠⛔🚫🚧❓❗⭕🔴🟠🟡🟢🔵⚪⚫])((?:\p{RI}{2}|\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)[\p{Emoji_Modifier}\u200D\uFE0F\p{Extended_Pictographic}]*)/u;
+const emoji = "(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)[\\p{Emoji_Modifier}\\u200D\\uFE0F\\p{Extended_Pictographic}]*";
+const taskBox = "(?:\\[[ xX]\\]\\s+)?";
+
+// Marks that carry meaning are not decoration: ticks, signs, stars, plain
+// shapes, and country flags in a list of languages.
+const meaningful = "[✅❌❎✔✖☑⚠⛔🚫🚧❓❗⭕⭐➕➖🔴🟠🟡🟢🔵🟣🟤⚪⚫🟥🟧🟨🟩🟦🟪🟫⬛⬜🔺🔻\\p{RI}]";
+const openingEmoji = new RegExp(`^${taskBox}[*_[\\s]*(?!${meaningful})(${emoji})`, "u");
 
 const emojiRule = {
   names: ["ai-tone-emoji"],
@@ -174,6 +200,7 @@ const emojiRule = {
   tags: ["ai-tone"],
   parser: "micromark",
   function: (params, onError) => {
+    checkOptionNames("ai-tone-emoji", params.config, []);
     const found = [];
     for (const token of walk(params.parsers.micromark.tokens)) {
       const openers = isHeadingText(token) ? [token] : isList(token) ? itemParagraphs(token) : [];
@@ -192,4 +219,50 @@ const emojiRule = {
   }
 };
 
-module.exports = [phrasesRule, emojiRule];
+// What may stand before a bold label: a task box, emoji or keycap numbers.
+const beforeLabel = new RegExp(`^${taskBox}(?:${emoji}|\\p{RI}|[0-9]\\uFE0F?\\u20E3|\\s)*$`, "u");
+
+// True for "**Label**: text", "**Label:** text" and "**Label** - text", also
+// with a full-width colon or a longer dash.
+function hasBoldLabel(paragraph, lines) {
+  const index = paragraph?.children.findIndex((child) => child.type === "strong") ?? -1;
+  const label = paragraph?.children[index];
+  if (!label || label.startLine !== paragraph.startLine) {
+    return false;
+  }
+  const next = paragraph.children[index + 1];
+  const before = lines[label.startLine - 1].slice(paragraph.startColumn - 1, label.startColumn - 1);
+  return beforeLabel.test(before) &&
+    (/[:：]\s*[*_]{2}$/.test(label.text) || (next?.type === "data" && /^(?:\s*[:：–—]|\s+-\s)/.test(next.text)));
+}
+
+const boldLabelsRule = {
+  names: ["ai-tone-bold-labels"],
+  description: "Most items of a list start with a bold label",
+  information,
+  tags: ["ai-tone"],
+  parser: "micromark",
+  function: (params, onError) => {
+    checkOptionNames("ai-tone-bold-labels", params.config, ["min_items"]);
+    const { min_items: minItems = 4 } = params.config;
+    if (!Number.isInteger(minItems) || minItems < 2) {
+      throw new Error("ai-tone-bold-labels: \"min_items\" must be a whole number, 2 or more");
+    }
+    for (const list of [...walk(params.parsers.micromark.tokens)].filter(isList)) {
+      const items = itemParagraphs(list);
+      const labelled = items.filter((paragraph) => hasBoldLabel(paragraph, params.lines)).length;
+      if (items.length >= minItems && labelled >= items.length * 0.8) {
+        const line = params.lines[list.startLine - 1];
+        onError({
+          lineNumber: list.startLine,
+          detail: `${labelled} of ${items.length} items start with a bold label. ` +
+            "Write plain sentences, or use a table or headings.",
+          context: line.slice(list.startColumn - 1),
+          range: [list.startColumn, line.length - list.startColumn + 1]
+        });
+      }
+    }
+  }
+};
+
+module.exports = [phrasesRule, emojiRule, boldLabelsRule];

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { lint } from "markdownlint/promise";
 import rules from "../index.cjs";
@@ -79,8 +82,8 @@ test("options: languages and allow", async () => {
   assert.deepEqual(await lines({ languages: ["en"] }), [1]);
   assert.deepEqual(await lines({ languages: ["zh"] }), [3]);
   assert.deepEqual(await lines({ allow: ["lets-dive-in"] }), [3]);
-  await assert.rejects(lines({ languages: ["xx"] }), /unknown language "xx", available: .*en/);
-  await assert.rejects(lines({ allow: "lets-dive-in" }), /must be lists/);
+  await assert.rejects(lines({ languages: ["xx"] }), /unknown value "xx" in "languages", available: .*en/);
+  await assert.rejects(lines({ allow: "lets-dive-in" }), /must be a list/);
 });
 
 test("inline comments switch the rule off", async () => {
@@ -102,6 +105,89 @@ test("emoji are reported from the third heading or list item on", async () => {
   ];
   for (const text of quiet) {
     assert.deepEqual(await check(text, emoji), [], text);
+  }
+});
+
+test("emoji: marks, shapes and flags are not decoration, task items count", async () => {
+  const emoji = { "ai-tone-emoji": true };
+  assert.equal((await check("- [x] 🚀 a\n- [ ] ✨ b\n- 🔥 c", emoji)).length, 3);
+  for (const text of [
+    "- 🇺🇸 English\n- 🇫🇷 Français\n- 🇯🇵 日本語",
+    "- ⭐ a\n- ➕ b\n- ➖ c\n- 🟥 d\n- 🟩 e\n- 🔺 f"
+  ]) {
+    assert.deepEqual(await check(text, emoji), [], text);
+  }
+});
+
+const labels = (options) => ({ "ai-tone-bold-labels": options });
+const labelledList = (count) => "- **Label**: text\n".repeat(count);
+
+test("bold labels: one report on the first item, with counts and advice", async () => {
+  const reports = await check(`Text\n\n${labelledList(6)}`, labels(true));
+  assert.deepEqual(places(reports), [[3, 1, 17]]);
+  assert.equal(
+    reports[0].errorDetail,
+    "6 of 6 items start with a bold label. Write plain sentences, or use a table or headings."
+  );
+});
+
+test("bold labels: every form of label counts", async () => {
+  const forms = [
+    "**Label**: text", "**Label:** text", "**Label** - text", "**Label** – text", "**Label** — text", "**Label**—text",
+    "**标签**：文字", "**标签：** 文字", "🚀 **Label**: text", "✅ **Label** - text", "1️⃣ **Label**: text",
+    "[x] **Label**: text", "__Label__: text", "**[Label](x)**: text", "**`label`**: text"
+  ];
+  for (const form of forms) {
+    assert.equal((await check(`- ${form}\n`.repeat(4), labels(true))).length, 1, form);
+    assert.equal((await check(`1. ${form}\n`.repeat(4), labels(true))).length, 1, form);
+  }
+  for (const form of ["**Label** text", "**Label**", "**Label**-text", "Some **label**: text", "*Label*: text"]) {
+    assert.deepEqual(await check(`- ${form}\n`.repeat(4), labels(true)), [], form);
+  }
+});
+
+test("bold labels: 80% of the items, at least min_items", async () => {
+  const count = async (text, options = true) => (await check(text, labels(options))).length;
+  assert.equal(await count(labelledList(4)), 1);
+  assert.equal(await count(labelledList(3)), 0);
+  assert.equal(await count(`- plain\n${labelledList(4)}`), 1);
+  assert.equal(await count(`- plain\n- plain\n${labelledList(5)}`), 0);
+  assert.equal(await count(labelledList(3), { min_items: 3 }), 1);
+  assert.equal(await count(labelledList(5), { min_items: 6 }), 0);
+  assert.equal(await count(labelledList(4).replaceAll("- ", "> - ")), 0);
+});
+
+test("bold labels: nested lists are judged on their own", async () => {
+  const nested = "- one\n  - **a**: x\n  - **b**: x\n  - **c**: x\n  - **d**: x\n  - **e**: x\n- two\n";
+  assert.deepEqual(places(await check(nested, labels(true))), [[2, 3, 10]]);
+  const outer = "- **a**: x\n  - plain\n  - plain\n- **b**: x\n- **c**: x\n- **d**: x\n- **e**: x\n";
+  assert.deepEqual(places(await check(outer, labels(true))), [[1, 1, 10]]);
+});
+
+test("mistakes in the options stop with a clear message", async () => {
+  const cases = [
+    [{ "ai-tone-phrases": { alow: [] } }, /unknown option "alow", available: languages, allow/],
+    [{ "ai-tone-phrases": { allow: ["lets-dive"] } }, /unknown value "lets-dive" in "allow"/],
+    [{ "ai-tone-emoji": { allow: [] } }, /ai-tone-emoji: unknown option "allow", available: none/],
+    [labels({ minItems: 4 }), /unknown option "minItems", available: min_items/],
+    [labels({ min_items: "4" }), /"min_items" must be a whole number, 2 or more/],
+    [labels({ min_items: 1 }), /"min_items" must be a whole number, 2 or more/]
+  ];
+  for (const [config, message] of cases) {
+    await assert.rejects(check("Text", config), message);
+  }
+  assert.equal((await check("Let's dive in.", { "ai-tone-phrases": { severity: "warning" } })).length, 1);
+});
+
+test("a punctuation mistake in a language file names the file", () => {
+  const folder = mkdtempSync(join(tmpdir(), "ai-tone-test-"));
+  try {
+    copyFileSync(new URL("../index.cjs", import.meta.url), join(folder, "index.cjs"));
+    mkdirSync(join(folder, "languages"));
+    writeFileSync(join(folder, "languages", "en.json"), '[\n  { "id": "a" "why": "b" }\n]\n');
+    assert.throws(() => createRequire(import.meta.url)(join(folder, "index.cjs")), /languages\/en\.json has a punctuation/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 });
 
