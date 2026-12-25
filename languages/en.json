@@ -176,10 +176,10 @@
   },
   {
     "id": "no-x-no-y",
-    "pattern": "\\bno (?!one\\b|matter\\b|longer\\b|such\\b)[^,.;:!?，。—–|()]{1,40}(?=[,.;:!?，。—–|()]|$)(?:[,.;] (?:and |or |just )?no (?!one\\b|matter\\b|longer\\b|such\\b)[^,.;:!?，。—–|()]{1,40}(?=[,.;:!?，。—–|()]|$)){1,8}",
+    "pattern": "(?:^|(?<=[.!?:] |[(—–|] ?|\\bwith ))no (?!one\\b|matter\\b|longer\\b|such\\b|invariant sections\\b)[\\p{L}\\p{N}\\uFFFC'/+-]{1,24}(?: [\\p{L}\\p{N}\\uFFFC'/+-]{1,24}){0,1}(?=\\s?(?:[,.;:!?)|—–]|$))(?:[,.;] (?:and |or |just )?no (?!one\\b|matter\\b|longer\\b|such\\b|invariant sections\\b)[\\p{L}\\p{N}\\uFFFC'/+-]{1,24}(?: [\\p{L}\\p{N}\\uFFFC'/+-]{1,24}){0,1}(?=\\s?(?:[,.;:!?)|—–]|$))){1,8}",
     "why": "A row of things it does not have is an advertising rhythm. Say what it does.",
     "bad": ["No account, no cloud, no telemetry.", "No Electron. No WebView.", "No setup, no config, just code.", "It runs offline with no login, no ads, and no tracking."],
-    "good": ["It needs no setup and no config file.", "There is no lock, so just run it again.", "No, no other port is open.", "No one answered, no matter how often we asked."]
+    "good": ["It needs no setup and no config file.", "There is no lock, so just run it again.", "No, no other port is open.", "No one answered, no matter how often we asked.", "If no token is set, no request is sent."]
   },
   {
     "id": "heres-the-thing",

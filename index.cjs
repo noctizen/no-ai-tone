@@ -222,8 +222,8 @@ const emojiRule = {
 // What may stand before a bold label: a task box, emoji or keycap numbers.
 const beforeLabel = new RegExp(`^${taskBox}(?:${emoji}|\\p{RI}|[0-9]\\uFE0F?\\u20E3|\\s)*$`, "u");
 
-// True for "**Label**: text", "**Label:** text" and "**Label** - text", also
-// with a full-width colon or a longer dash.
+// True for "**Label**: text", "**Label:** text", "**Label** - text" and
+// "**Label.** text", also with full-width marks or a longer dash.
 function hasBoldLabel(paragraph, lines) {
   const index = paragraph?.children.findIndex((child) => child.type === "strong") ?? -1;
   const label = paragraph?.children[index];
@@ -233,7 +233,8 @@ function hasBoldLabel(paragraph, lines) {
   const next = paragraph.children[index + 1];
   const before = lines[label.startLine - 1].slice(paragraph.startColumn - 1, label.startColumn - 1);
   return beforeLabel.test(before) &&
-    (/[:：]\s*[*_]{2}$/.test(label.text) || (next?.type === "data" && /^(?:\s*[:：–—]|\s+-\s)/.test(next.text)));
+    (/[:：]\s*[*_]{2}$/.test(label.text) || (next && /[.。]\s*[*_]{2}$/.test(label.text)) ||
+      (next?.type === "data" && /^(?:\s*[:：–—]|\s+-\s)/.test(next.text)));
 }
 
 const boldLabelsRule = {

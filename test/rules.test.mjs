@@ -60,6 +60,62 @@ test("phrases match whole words and do not cross code or table cells", async () 
   assert.equal((await check("作为一个AI语言模型，我不知道。")).length, 1);
 });
 
+test("ordinary sentences that say no twice are not reported", async () => {
+  const sentences = [
+    "If no token is set, no request is sent.",
+    "If there is no config file, no error is raised.",
+    "The function takes no arguments, no options, and returns a string.",
+    "The API returns no body, no headers beyond the status line.",
+    "We found no errors, no warnings.",
+    "There are no breaking changes, no deprecations in this release.",
+    "If no port is given, no listener is started.",
+    "The array has no elements; no loop runs.",
+    "You need no plugin, no flag.",
+    "When no key matches, no value is returned.",
+    "Currently there is no Windows build, no ARM build, and no FreeBSD build.",
+    "With no arguments, no output is produced.",
+    "A node with no parent, no children and no siblings is a root.",
+    "no newline at end of file, no trailing spaces",
+    "If there is no lock file, no packages are pinned.",
+    "With no flags, no files are written.",
+    "with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.",
+    "This table has no index, no primary key and no foreign keys.",
+    "Rows with no id, no name are skipped.",
+    "The user has no role, no group and no permissions, so the request is refused.",
+    "No tests were found. No report was written.",
+    "The old API had no paging. No client used it.",
+    "本地开发时不需要域名，也不需要证书。",
+    "不用担心，不用重启服务。",
+    "不需要鉴权的接口，不需要传 token。",
+    "该函数不依赖全局状态，不依赖调用顺序。",
+    "不用的变量要删掉，不用的导入也要删掉。",
+    "Windows 用户无需执行这一步，无需修改环境变量。",
+    "如果使用 Docker，不需要安装 Node，不需要安装数据库。",
+    "不用 sudo 时，不用修改权限。",
+    "单元测试不依赖网络，不依赖数据库。",
+    "升级补丁版本不需要迁移数据，不需要停机。",
+    "这两个字段不用填，不用管它。",
+    "不需要的文件可以删除，不需要备份。",
+    "如果你不需要日志，不需要做任何事。",
+    "不用框架也能写，不用框架反而更清楚。",
+    "读取操作无需加锁，无需事务。",
+    "对于静态页面，无需服务器渲染，无需数据库。",
+    "不用客气，不用谢。",
+    "如果不需要缓存，不需要配置这一项。",
+    "手机不需要与模块处于同一局域网，也不需要长期连接。",
+    "无需登录的页面，不需要检查权限。",
+    "这一步不用重启，也不用重新登录。",
+    "只读副本不需要写锁，不需要日志。",
+    "如果没有改动，就不用提交，也不用推送。",
+    "该模块不依赖数据库，也不依赖缓存。"
+  ];
+  const reported = [];
+  for (const sentence of sentences) {
+    reported.push(...(await check(sentence)).map(() => sentence));
+  }
+  assert.deepEqual(reported, []);
+});
+
 test("line and column are exact", async () => {
   assert.deepEqual(places(await check("---\na: b\n---\n\nReady? Let's dive in!")), [[5, 8, 13]]);
   assert.deepEqual(places(await check("Now **let's** dive in.")), [[1, 7, 15]]);
@@ -135,13 +191,14 @@ test("bold labels: every form of label counts", async () => {
   const forms = [
     "**Label**: text", "**Label:** text", "**Label** - text", "**Label** – text", "**Label** — text", "**Label**—text",
     "**标签**：文字", "**标签：** 文字", "🚀 **Label**: text", "✅ **Label** - text", "1️⃣ **Label**: text",
-    "[x] **Label**: text", "__Label__: text", "**[Label](x)**: text", "**`label`**: text"
+    "[x] **Label**: text", "__Label__: text", "**[Label](x)**: text", "**`label`**: text", "**Label.** text",
+    "**标签。** 文字"
   ];
   for (const form of forms) {
     assert.equal((await check(`- ${form}\n`.repeat(4), labels(true))).length, 1, form);
     assert.equal((await check(`1. ${form}\n`.repeat(4), labels(true))).length, 1, form);
   }
-  for (const form of ["**Label** text", "**Label**", "**Label**-text", "Some **label**: text", "*Label*: text"]) {
+  for (const form of ["**Label** text", "**Label**", "**Label.**", "[**Label**](x): text", "**Label**-text", "Some **label**: text", "*Label*: text"]) {
     assert.deepEqual(await check(`- ${form}\n`.repeat(4), labels(true)), [], form);
   }
 });
