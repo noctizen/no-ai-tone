@@ -78,7 +78,7 @@ npx markdownlint --rules markdownlint-rule-ai-tone "**/*.md"
   "config": {
     "ai-tone-phrases": {
       "languages": ["zh"],
-      "allow": ["worth-noting"],
+      "allow": ["lets-dive-in"],
       "severity": "warning"
     },
     "ai-tone-emoji": false
@@ -98,32 +98,39 @@ npx markdownlint --rules markdownlint-rule-ai-tone "**/*.md"
 
 用 `scripts/measure.mjs` 测量 ChatGPT 出现之前的文档（提交日期早于 2022-11-01）。
 数字是每 1,000 个非空行的报告数，代码块也算在行数里；中文行不到 10% 的中文项目文件已排除。套话规则的目标是不超过 0.5。
-“留出”的项目只在词表定稿后测量过一次。
+“留出”的项目在词表定稿前一直没有看过。
 
 | 文本 | 行数 | 套话 | 表情符号 |
 | --- | ---: | ---: | ---: |
 | 英文，调整用 | 121,088 | 0.07 | 0.14 |
 | 英文，留出 | 45,497 | 0.18 | 0 |
-| 简体，调整用 | 46,455 | 0.13 | 0.19 |
-| 简体，留出 | 53,524 | **0.67** | 0 |
+| 简体，调整用 | 99,979 | 0.09 | 0.09 |
+| 简体，留出 | 52,180 | 0.17 | 0 |
 | 繁体，调整用 | 23,216 | 0.09 | 0 |
-| 繁体，留出 | 41,711 | 0.17 | 0 |
+| 繁体，留出 | 41,711 | 0.10 | 0 |
 
-**简体中文没有达到目标。** 留出部分的 36 条报告全部来自同一本教材 `d2l-zh`，多数属于
-`worth-noting` 和 `in-summary` 两个条目。如果你常写长篇讲解，可以把它们加进 `allow`。
+简体中文第一次测量没有达标：0.67，全部来自同一本教材。之后删掉了两个属于普通用语的条目，
+把那一轮的项目改作调整用，再用三本没用过的书测量了一次。繁体项目随后也重新测量。
 
 项目名单见[英文版](README.md#how-often-it-is-wrong)。
 
-它能抓到东西吗？从 [HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese)
-数据集里每种语言随机抽 4,000 个问题，至少有一条报告的回答占：
+它能抓到东西吗？下面是至少有一条套话报告的回答所占比例，样本来自
+[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese) 和
+[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)：
 
-| 回答 | 人类 | ChatGPT |
+| 回答来自 | 英文 | 中文 |
 | --- | ---: | ---: |
-| 英文 | 1.0% | 18.4% |
-| 中文 | 0.5% | 6.1% |
+| 人类（HC3） | 1.0% | 0.5% |
+| 早期 ChatGPT（HC3） | 18.4% | 5.9% |
+| GPT-3.5 Turbo | 15.0% | 10.0% |
+| GPT-4 和 GPT-4 Turbo | 17.4% | 9.3% |
+| GPT-4o | 9.5% | 1.8% |
+| GPT-4o mini | 6.1% | 9.2% |
+| o1-preview 和 o1-mini | 15.5% | 16.8% |
+| GPT-4.1 mini | 3.5% | 1.0% |
 
-也就是说，大多数 AI 回答不会触发报告。HC3 是早期 ChatGPT 的问答文本，更新的模型和
-其他类型的文本没有测过。
+大多数 AI 回答不会触发报告。每个数字基于 2,000 到 4,000 条回答，但中文的 GPT-4、GPT-4o mini、
+GPT-4.1 mini 和 o1 只有 589、368、480 和 143 条。各行的篇幅和话题并不相同。
 
 ## 限制
 
