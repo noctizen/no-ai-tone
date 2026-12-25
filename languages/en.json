@@ -175,11 +175,11 @@
     "good": ["This is not just a runtime, it is also a template engine.", "The server is not only slow but also full.", "If the flag is not only set, this is ignored."]
   },
   {
-    "id": "no-no-just",
-    "pattern": "\\bno [\\p{L}\\p{N} -]{1,30}[,.] no [\\p{L}\\p{N} -]{1,30}(?:[,.] |[,.]? ?[—–] ?)just ",
-    "why": "A stock advertising rhythm. Say what it is in one plain sentence.",
-    "bad": ["No setup, no config, just code.", "No fluff. No jargon. Just answers."],
-    "good": ["It needs no setup and no config file.", "There is no lock, so just run it again."]
+    "id": "no-x-no-y",
+    "pattern": "\\bno (?!one\\b|matter\\b|longer\\b|such\\b)[^,.;:!?，。—–|()]{1,40}(?=[,.;:!?，。—–|()]|$)(?:[,.;] (?:and |or |just )?no (?!one\\b|matter\\b|longer\\b|such\\b)[^,.;:!?，。—–|()]{1,40}(?=[,.;:!?，。—–|()]|$)){1,8}",
+    "why": "A row of things it does not have is an advertising rhythm. Say what it does.",
+    "bad": ["No account, no cloud, no telemetry.", "No Electron. No WebView.", "No setup, no config, just code.", "It runs offline with no login, no ads, and no tracking."],
+    "good": ["It needs no setup and no config file.", "There is no lock, so just run it again.", "No, no other port is open.", "No one answered, no matter how often we asked."]
   },
   {
     "id": "heres-the-thing",
