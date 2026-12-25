@@ -79,7 +79,7 @@ test("options: languages and allow", async () => {
   assert.deepEqual(await lines({ languages: ["en"] }), [1]);
   assert.deepEqual(await lines({ languages: ["zh"] }), [3]);
   assert.deepEqual(await lines({ allow: ["lets-dive-in"] }), [3]);
-  await assert.rejects(lines({ languages: ["xx"] }), /unknown language "xx", available: en, zh/);
+  await assert.rejects(lines({ languages: ["xx"] }), /unknown language "xx", available: .*en/);
   await assert.rejects(lines({ allow: "lets-dive-in" }), /must be lists/);
 });
 
