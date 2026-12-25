@@ -1,0 +1,268 @@
+[
+  {
+    "id": "ai-self-reference",
+    "phrases": ["as an AI language model", "as a large language model, I", "as an AI assistant, I", "as an AI, I"],
+    "why": "A chatbot introducing itself was left in the text.",
+    "bad": ["As an AI language model, I cannot open links.", "Speaking as an AI assistant, I have no opinion on tabs."],
+    "good": ["We trained the parser with a large language model.", "The tool acts as an AI assistant for support staff."]
+  },
+  {
+    "id": "knowledge-cutoff",
+    "phrases": ["as of my last knowledge update", "as of my last update", "as of my knowledge cutoff", "my knowledge cutoff", "my training data"],
+    "why": "This is a chatbot talking about its own training, not about your subject.",
+    "bad": ["As of my last knowledge update, version 3 was the newest.", "That release came after my knowledge cutoff."],
+    "good": ["The last update was in March.", "Split the training data before you fit the model."]
+  },
+  {
+    "id": "leftover-citation-mark",
+    "pattern": "\\b(?:oaicite|turn\\d{1,2}(?:search|view|news)\\d{1,2})\\b",
+    "why": "A chatbot's internal citation code was pasted along with the text.",
+    "bad": ["The limit is 10 MB. :contentReference[oaicite:2]", "Sales rose in May turn0search3."],
+    "good": ["Turn 0 is the opening move, and search starts at turn 1.", "Cite the paper in the last section."]
+  },
+  {
+    "id": "unfilled-placeholder",
+    "phrases": ["[Your Name]", "[Your Company]", "[Your Company Name]", "[Insert Name]", "[Insert Date]"],
+    "why": "A blank from a generated template was never filled in.",
+    "bad": ["Kind regards, [Your Name]", "Welcome to [Your Company], we are glad you came."],
+    "good": ["Type your name in the first field.", "Insert the date in the header."]
+  },
+  {
+    "id": "hope-this-helps",
+    "phrases": ["I hope this helps", "hope this helps!", "I hope this information helps", "I hope this explanation helps", "I hope that helps"],
+    "why": "A chat sign-off. A document does not need one.",
+    "bad": ["I hope this helps! Good luck with the setup.", "I hope this information helps you choose."],
+    "good": ["We hope the new layout helps people find the search box.", "This helps when the cache is cold."]
+  },
+  {
+    "id": "further-questions",
+    "phrases": ["if you have any further questions", "if you have any other questions", "let me know if you have any other questions", "let me know if you have any questions", "let me know if you'd like me to", "feel free to ask if you"],
+    "why": "A chat closing line. Name a real place to ask, or stop.",
+    "bad": ["If you have any further questions, feel free to ask.", "Let me know if you'd like me to expand on this."],
+    "good": ["Ask questions in the forum.", "The form lets you know if a field is empty."]
+  },
+  {
+    "id": "offer-to-continue",
+    "phrases": ["would you like me to", "do you want me to", "shall I go ahead and"],
+    "why": "An offer from a chat window. The reader of a document cannot answer it.",
+    "bad": ["Would you like me to add an example?", "Do you want me to turn this into a table?"],
+    "good": ["Would you like to add an example? Open a pull request.", "Choose whether you want the tool to ask first."]
+  },
+  {
+    "id": "eager-reply",
+    "pattern": "\\b(?:certainly|absolutely|of course|sure)[!,] here(?:'s| is| are)\\b",
+    "why": "The first line of a chat reply was pasted with the answer.",
+    "bad": ["Certainly! Here is a revised version.", "Sure, here's a shorter draft."],
+    "good": ["Here is the revised version.", "You can of course keep the old name here."]
+  },
+  {
+    "id": "praise-the-question",
+    "phrases": ["great question!", "that's a great question", "excellent question!", "you're absolutely right"],
+    "why": "Flattery from a chat reply. Start with the answer.",
+    "bad": ["Great question! The cache lives in memory.", "You're absolutely right, the port was wrong."],
+    "good": ["A great question to ask first is who will read this.", "You are right to check the port."]
+  },
+  {
+    "id": "finds-you-well",
+    "phrases": ["message finds you well", "email finds you well", "letter finds you well"],
+    "why": "A stock greeting that says nothing. Open with the reason you are writing.",
+    "bad": ["I hope this message finds you well.", "Hoping this email finds you well, I am writing about the invoice."],
+    "good": ["The search finds your message in seconds.", "I am writing about the invoice from May."]
+  },
+  {
+    "id": "important-to-note",
+    "phrases": ["it is important to note that", "it's important to note that", "it is crucial to note that", "it's crucial to note that", "it is essential to note that"],
+    "why": "The sentence works without this run-up. State the fact.",
+    "bad": ["It is important to note that the file must be UTF-8.", "It's **important** to note that backups can fail."],
+    "good": ["Note that the file must be UTF-8.", "It is important to remember the order of the two lines."]
+  },
+  {
+    "id": "worth-noting",
+    "phrases": ["it is worth noting that", "it's worth noting that", "it's also worth noting that", "it is also worth noting that"],
+    "why": "If it is worth noting, just say it.",
+    "bad": ["It's worth noting that the default is 80.", "It is also worth noting that tabs are kept."],
+    "good": ["One change is worth a look: the default is now 80.", "Tabs are kept, which surprised us."]
+  },
+  {
+    "id": "todays-world",
+    "pattern": "\\bin today's (?:[\\p{L}-]{1,20},? ){0,3}(?:world|landscape|age|era|environment|society|marketplace)\\b",
+    "why": "A stock opening that fits any subject. Start with yours.",
+    "bad": ["In today's fast-paced world, builds must be quick.", "Security matters in today's digital landscape."],
+    "good": ["The bug is fixed in today's build.", "In today's meeting we chose a name."]
+  },
+  {
+    "id": "ever-evolving",
+    "phrases": ["ever-evolving landscape", "ever-evolving world", "ever-evolving field", "ever-changing landscape", "ever-changing world", "rapidly evolving landscape", "constantly evolving landscape"],
+    "why": "Everything changes. Say what changed.",
+    "bad": ["Keep up with the ever-evolving landscape of web tools.", "Testing has a place in this ever-changing world."],
+    "good": ["The API is still evolving, so pin a version.", "The landscape photo is cropped on phones."]
+  },
+  {
+    "id": "world-where",
+    "phrases": ["in a world where", "imagine a world where"],
+    "why": "A film-trailer opening. Start with the actual problem.",
+    "bad": ["In a world where data is everywhere, backups matter.", "Imagine a world where deploys never fail."],
+    "good": ["The game has a world map where players meet.", "Deploys fail when the disk is full."]
+  },
+  {
+    "id": "gone-are-the-days",
+    "phrases": ["gone are the days"],
+    "why": "A worn advertising line. Describe the change directly.",
+    "bad": ["Gone are the days of manual deploys.", "Gone are the days when you had to restart the server."],
+    "good": ["You no longer need to restart the server.", "Logs older than 30 days are gone."]
+  },
+  {
+    "id": "delve",
+    "phrases": ["we will delve into", "we'll delve into", "let's delve", "let us delve", "delves into", "delving into", "delve deeper into"],
+    "why": "Chatbots reach for \"delve\" far more than people do. Try \"look at\" or \"cover\".",
+    "bad": ["This chapter delves into error handling.", "Let us delve deeper into the config file."],
+    "good": ["We won't delve into the details here.", "Dig through the log to find the first error."]
+  },
+  {
+    "id": "lets-dive-in",
+    "phrases": ["let's dive in", "let's dive into", "let's dive right in", "let's dive deeper", "let's dive deep"],
+    "why": "An announcement instead of content. The next sentence can start without it.",
+    "bad": ["Ready? Let's dive in!", "Let’s dive into the options."],
+    "good": ["Let's explore how the parser reads a file.", "Divers use the app to log each dive."]
+  },
+  {
+    "id": "tapestry",
+    "phrases": ["rich tapestry", "intricate tapestry", "vibrant tapestry", "complex tapestry", "a tapestry of"],
+    "why": "A stock metaphor. Name the parts you mean.",
+    "bad": ["The city is a rich tapestry of cultures.", "The codebase is a tapestry of old and new ideas."],
+    "good": ["The museum shows a wool tapestry from 1480.", "The city has large Greek and Turkish districts."]
+  },
+  {
+    "id": "testament-to",
+    "phrases": ["is a testament to", "are a testament to", "stands as a testament", "stand as a testament", "serves as a testament", "serve as a testament"],
+    "why": "Inflated praise. Say what the thing shows, with evidence.",
+    "bad": ["This release is a testament to our community.", "The bridge stands as a testament to good design."],
+    "good": ["Forty people sent patches for this release.", "She read from the New Testament."]
+  },
+  {
+    "id": "beacon-of",
+    "phrases": ["a beacon of hope", "stands as a beacon", "serves as a beacon", "a beacon of innovation"],
+    "why": "A stock metaphor. Say what it does and for whom.",
+    "bad": ["The library stands as a beacon for learners.", "The project became a beacon of hope."],
+    "good": ["The beacon sends its ID once a second.", "The library teaches 200 learners a year."]
+  },
+  {
+    "id": "game-changer",
+    "phrases": ["is a game-changer", "is a game changer", "a real game-changer", "a true game-changer", "a total game-changer", "a game-changer for", "a game changer for"],
+    "why": "Hype without a fact. Say what got better and by how much.",
+    "bad": ["Hot reload is a game-changer.", "This is a true game-changer in testing."],
+    "good": ["Hot reload cut our wait from 9 seconds to 1.", "The patch changes how the game saves."]
+  },
+  {
+    "id": "unlock-the-power",
+    "phrases": ["unlock the full potential", "unlock the power of", "unlock the potential of", "unlock your full potential", "unlocking the power of", "unlocking the potential of", "unleash the power of", "unleash the full potential", "unleash your creativity", "harness the power of", "harnessing the power of"],
+    "why": "An advertising phrase. Name the task the reader can now do.",
+    "bad": ["Unlock the full potential of your notes.", "Teams harness the power of plugins every day."],
+    "good": ["Plugins let you add your own commands.", "Unlock the file before you edit it."]
+  },
+  {
+    "id": "next-level",
+    "pattern": "\\b(?:take|takes|taking|bring|elevate) (?:your|our|their|the) (?:[\\p{L}-]{1,20} ){1,4}to (?:the next level|new heights)\\b",
+    "why": "Hype that names no result. Say what improves.",
+    "bad": ["Take your writing to the next level.", "Elevate your team workflow to new heights."],
+    "good": ["Press the arrow to go to the next level of the menu.", "Take your ticket to the next desk."]
+  },
+  {
+    "id": "not-just-but",
+    "pattern": "\\b(?:isn't|is not|aren't|are not|it's not|wasn't) (?:just|merely|simply|only) (?:about )?[^.,;:!?—–]{1,60}(?:, |; |\\. | ?[—–] ?| - )(?:it's|it is|they're|they are|this is) (?!also )",
+    "why": "The \"not just X, it's Y\" frame argues with nobody. Say Y.",
+    "bad": ["This isn't just a linter, it's a mindset.", "Testing is not merely a step — it is a culture."],
+    "good": ["This is not just a runtime, it is also a template engine.", "The server is not only slow but also full."]
+  },
+  {
+    "id": "no-no-just",
+    "pattern": "\\bno [\\p{L}\\p{N} -]{1,30}[,.] no [\\p{L}\\p{N} -]{1,30}(?:[,.] |[,.]? ?[—–] ?)just ",
+    "why": "A stock advertising rhythm. Say what it is in one plain sentence.",
+    "bad": ["No setup, no config, just code.", "No fluff. No jargon. Just answers."],
+    "good": ["It needs no setup and no config file.", "There is no lock, so just run it again."]
+  },
+  {
+    "id": "heres-the-thing",
+    "phrases": ["here's the thing:", "here's the kicker", "here's the best part", "here's where it gets interesting", "here's where things get interesting", "here's why it matters", "here's why this matters", "here's why that matters"],
+    "why": "A drum roll before the point. Go straight to the point.",
+    "bad": ["Here's the thing: nobody reads the log.", "Here’s why this matters."],
+    "good": ["Nobody reads the log.", "Here's the list of flags."]
+  },
+  {
+    "id": "teaser-question",
+    "pattern": "(?<=^|[.!?] )(?:and )?(?:the (?:best part|result|kicker|catch|takeaway)|sound familiar|why does this matter)\\?",
+    "why": "A question asked only to answer it. Give the answer.",
+    "bad": ["The best part? It is free.", "We changed one line. The result? Builds are faster."],
+    "good": ["Did you check the result? If not, run it again.", "The best part of the talk was the demo."]
+  },
+  {
+    "id": "crucial-role",
+    "phrases": ["plays a crucial role in", "play a crucial role in", "playing a crucial role in", "plays a pivotal role in", "play a pivotal role in", "plays a vital role in", "play a vital role in", "plays a critical role in"],
+    "why": "It claims importance without showing it. Say what the thing does.",
+    "bad": ["Caching plays a crucial role in speed.", "Reviews play a vital role in quality."],
+    "good": ["Caching halves the load time.", "Pick a role for each user."]
+  },
+  {
+    "id": "navigate-complexities",
+    "phrases": ["navigate the complexities", "navigating the complexities", "navigate the intricacies", "navigating the intricacies", "navigate the challenges of", "navigating the challenges of", "navigate the world of", "navigating the world of"],
+    "why": "A vague metaphor. Name the difficulty.",
+    "bad": ["This guide helps you navigate the complexities of tax.", "Navigating the world of fonts is hard."],
+    "good": ["Navigate to the settings page.", "The tax form has three confusing fields."]
+  },
+  {
+    "id": "underscores-importance",
+    "phrases": ["underscores the importance of", "underscore the importance of", "underscoring the importance of", "underscores the need for", "underscoring the need for", "highlights the importance of", "highlighting the importance of"],
+    "why": "A lesson tacked onto a fact. Let the fact speak.",
+    "bad": ["The outage underscores the importance of backups.", "Two teams lost data, highlighting the importance of tests."],
+    "good": ["The editor highlights the matching bracket.", "Underscores in file names are allowed."]
+  },
+  {
+    "id": "cannot-be-overstated",
+    "phrases": ["cannot be overstated", "can't be overstated", "can not be overstated"],
+    "why": "It overstates. Give the reason it matters.",
+    "bad": ["The value of tests cannot be overstated.", "Its impact can't be overstated."],
+    "good": ["The report overstated the savings.", "Tests caught 14 bugs last month."]
+  },
+  {
+    "id": "realm-of",
+    "phrases": ["in the realm of", "in the ever-expanding realm", "enter the realm of"],
+    "why": "A grand word for \"in\". Use the plain one.",
+    "bad": ["In the realm of databases, indexes matter.", "We now enter the realm of type theory."],
+    "good": ["Each realm has its own login page.", "Indexes matter in databases."]
+  },
+  {
+    "id": "embark-on-journey",
+    "phrases": ["embark on a journey", "embark on this journey", "embark on your journey", "embark on an exciting journey", "embarking on a journey", "embarking on this journey"],
+    "why": "A stock metaphor for starting. Say \"start\".",
+    "bad": ["Embark on a journey through the API.", "Before embarking on this journey, install Node."],
+    "good": ["Passengers embark at gate 4.", "Install Node before you start."]
+  },
+  {
+    "id": "look-no-further",
+    "phrases": ["look no further"],
+    "why": "A worn advertising line. Say what you offer.",
+    "bad": ["Need a fast parser? Look no further.", "Look no further than this guide."],
+    "good": ["The search looks no deeper than two folders.", "This parser reads 40 MB a second."]
+  },
+  {
+    "id": "foster-a-sense",
+    "phrases": ["foster a sense of", "fosters a sense of", "fostering a sense of", "foster a culture of", "fosters a culture of", "fostering a culture of"],
+    "why": "An abstract claim. Say what people actually do.",
+    "bad": ["Pairing fosters a sense of ownership.", "We aim at fostering a culture of trust."],
+    "good": ["They foster two cats.", "People who pair fix their own bugs sooner."]
+  },
+  {
+    "id": "serves-as-reminder",
+    "phrases": ["serves as a reminder that", "serves as a reminder of", "serve as a reminder that", "a stark reminder", "a powerful reminder", "a poignant reminder"],
+    "why": "A moral added at the end. Readers can draw it themselves.",
+    "bad": ["The bug serves as a reminder that clocks drift.", "It was a stark reminder of the risk."],
+    "good": ["The app sends a reminder at noon.", "Clocks drift, so we sync them hourly."]
+  },
+  {
+    "id": "in-conclusion",
+    "phrases": ["in conclusion,", "in conclusion:"],
+    "why": "A school-essay signpost. The last paragraph is already the end.",
+    "bad": ["In conclusion, pick the smaller tool.", "In conclusion: test first."],
+    "good": ["The authors say so in their conclusion.", "Pick the smaller tool."]
+  }
+]
