@@ -66,8 +66,8 @@ JavaScript regular expression. Ask for help in your pull request if you like.
 
 ## Check your change
 
-The tests run on every pull request and name the entry that needs work. To run
-them on your computer, install [Node.js](https://nodejs.org) 22 or newer, then:
+The tests run on every pull request and name the entry that needs work. If a comma
+or quote is wrong, they name the file and the place instead. To run them on your computer, install [Node.js](https://nodejs.org) 22 or newer, then:
 
 ```sh
 npm ci --ignore-scripts

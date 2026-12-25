@@ -2,67 +2,81 @@
 
 [English](README.md)
 
-[markdownlint](https://github.com/DavidAnson/markdownlint) 的自定义规则，用来指出
-Markdown 里读起来像“AI 写完没改过”的套话和装饰性表情符号。支持英文和中文（简体、繁体）。
-
+[markdownlint](https://github.com/DavidAnson/markdownlint) 的自定义规则，用来指出 Markdown 里读起来像
+“AI 写完没改过”的排版习惯和套话。支持英文和中文（简体、繁体）。
 每条报告都是一个提示，带有位置和理由，改不改由你决定。
 
-- 它只看文风，**无法判断文章是谁写的**。人也会用这些说法。
+- **这不是 AI 检测器。** 它只看文风，无法判断文章是谁写的。人也会这样写。
 - 它不是用来绕过 AI 检测的工具。
 
 ## 示例
 
-`sample.md`：
-
 ```markdown
-In today's fast-paced world, builds must be quick. Let's dive in!
+## Features
 
-在当今数字化时代，备份的重要性不言而喻。
+- **Fast**: starts in a second
+- **Small**: one file
+- **Private**: your notes stay on your disk
+- **Simple**: one command
+
+No account, no cloud, no telemetry.
+
+备份的重要性不言而喻。
 ```
 
-markdownlint-cli2 一共给出四条报告，下面是其中两条（长行已折行）：
+markdownlint-cli2 的真实输出（已折行，省略了引用的原文）：
 
 ```text
-sample.md:1:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
-  [todays-world: A stock opening that fits any subject. Start with yours.]
-  [Context: "In today's fast-paced world"]
-sample.md:3:13 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:3:1 error ai-tone-bold-labels Most items of a list start with a bold label
+  [4 of 4 items start with a bold label. Write plain sentences, or use a table or headings.]
+sample.md:8:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+  [no-x-no-y: A row of things it does not have is an advertising rhythm. Say what it does.]
+sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [goes-without-saying: 说了不言而喻，就不必说；要说，就写出理由。]
-  [Context: "重要性不言而喻"]
 ```
 
 ## 规则
 
-| 规则 | 报告内容 |
-| --- | --- |
-| `ai-tone-phrases` | [languages](languages) 目录里列出的套话 |
-| `ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。✅、❌、⚠️ 等状态标记除外 |
+| 规则 | 报告内容 | 适合哪里 |
+| --- | --- | --- |
+| `ai-tone-bold-labels` | 4 项以上的列表，至少 80% 的项目以粗体标签开头 | 现在的项目 README |
+| `ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。勾叉、警告、星号、色块和国旗除外 | 现在的部分 README |
+| `ai-tone-phrases` | [languages](languages) 目录里列出的套话 | `无需 X，无需 Y` 常见于现在的 README；其余条目主要能找到旧聊天模型的文字和直接贴上的聊天回答 |
 
-代码、HTML 注释、链接地址、front matter 和引用块都会跳过。
+会跳过：代码、数学公式、HTML 注释和 HTML 块（如 `<div>`）、链接地址、front matter、引用块。
 
-## 安装
+## 快速开始
 
-需要 Node.js 22 或更新的版本。
-
-### markdownlint-cli2
+需要 Node.js 22 或更新的版本。使用 markdownlint-cli2：
 
 ```sh
 npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 ```
 
-把下面的内容写进 `.markdownlint-cli2.jsonc`，然后运行 `npx markdownlint-cli2 "**/*.md"`：
+把下面的内容写进 `.markdownlint-cli2.jsonc`。它只打开这几条规则，不打开 markdownlint 自带的规则：
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"]
+  "customRules": ["markdownlint-rule-ai-tone"],
+  "config": { "default": false, "ai-tone": true }
 }
 ```
 
+然后运行下面的命令，它会跳过 `node_modules`：
+
+```sh
+npx markdownlint-cli2 "**/*.md" "#node_modules"
+```
+
+想关掉某一条规则，就在 `config` 里加上，例如 `"ai-tone-emoji": false`。
+
 ### markdownlint-cli
+
+把 `{ "default": false, "ai-tone": true }` 写进 `.markdownlint.json`，然后运行：
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone "**/*.md"
+npx markdownlint --rules markdownlint-rule-ai-tone --ignore node_modules "**/*.md"
 ```
 
 **VS Code**（未测试）：[markdownlint 扩展](https://github.com/DavidAnson/vscode-markdownlint)
@@ -70,77 +84,66 @@ npx markdownlint --rules markdownlint-rule-ai-tone "**/*.md"
 
 ## 选项
 
-写在 markdownlint 的配置里。对 `.markdownlint-cli2.jsonc` 来说，就是 `config` 部分：
+写在 `.markdownlint.json` 里，或者 `.markdownlint-cli2.jsonc` 的 `config` 部分：
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"],
-  "config": {
-    "ai-tone-phrases": {
-      "languages": ["zh"],
-      "allow": ["lets-dive-in"],
-      "severity": "warning"
-    },
-    "ai-tone-emoji": false
-  }
+  "default": false,
+  "ai-tone": true,
+  "ai-tone-phrases": { "languages": ["zh"], "allow": ["lets-dive-in"], "severity": "warning" },
+  "ai-tone-bold-labels": { "min_items": 6 }
 }
 ```
 
 - `languages`：使用哪些语言文件，默认全部。
 - `allow`：要忽略的条目 id，也就是报告方括号里的第一个词。
-- `severity` 是 markdownlint 自带的设置。设为 `"warning"` 后，报告不会让构建失败。
-  已在 markdownlint 0.42.2 上测试。
+- `min_items`：列表至少有多少项才检查，默认 4。
+- `severity` 是 markdownlint 自带的设置。设为 `"warning"` 后，报告不会让构建失败。已在 0.42.2 上测试。
 
-只想关掉某一处时，用 markdownlint 自带的注释，例如
+选项或 id 写错时会直接报错。只想关掉某一处时，用 markdownlint 自带的注释，例如
 `<!-- markdownlint-disable-line ai-tone-phrases -->`。
+
+## 在项目 README 里能找到什么
+
+下表是至少有一条报告的文件比例。这些 GitHub README 在规则定稿之前没有打开过。“新”是 2026 年 8 到 9 月创建的仓库，
+“旧”是最后一次推送在 2016 到 2018 年的仓库，早于 ChatGPT。
+我们不知道新文件里哪些是用 AI 写的，所以这张表说明的是写法变了，不是识别率。
+
+| README | 文件数 | 粗体标签 | 表情符号 | 套话 | 任一规则 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 英文，新 | 425 | 35.3% | 11.3% | 24.9% | 53.6% |
+| 英文，旧 | 348 | 4.3% | 0.3% | 3.4% | 7.8% |
+| 中文，新 | 439 | 45.8% | 15.0% | 9.3% | 54.4% |
+| 中文，旧 | 200 | 3.0% | 0% | 0% | 3.0% |
+
+除去 `无需 X，无需 Y` 这类条目，只有 1.4% 的英文新文件出现套话，中文新文件里一个也没有。套话更适合检查聊天回答：
+早期 ChatGPT 的回答里，英文有 18.4%、中文有 5.8% 出现套话，人写的是 1.0% 和 0.8%
+（[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese)）。GPT-4.1 mini 是 3.5% 和 0.8%
+（[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)）。
 
 ## 误报有多少
 
-用 `scripts/measure.mjs` 测量 ChatGPT 出现之前的文档（提交日期早于 2022-11-01）。
-数字是每 1,000 个非空行的报告数，代码块也算在行数里；中文行不到 10% 的中文项目文件已排除。套话规则的目标是不超过 0.5。
-“留出”的项目在词表定稿前一直没有看过。
+下表是每 1,000 个非空行的报告数（代码也算行数），来自 28 个项目在 2022-11-01 之前的文档，目标是不超过 0.5。
+中文行不到 10% 的中文项目文件已先用单独的步骤去掉，再用 `scripts/measure.mjs` 统计。“留出”的项目起初没有用来调整，
+但看过结果之后又改过一些规则。项目名单见[英文版](README.md#how-often-it-is-wrong)。
 
-| 文本 | 行数 | 套话 | 表情符号 |
-| --- | ---: | ---: | ---: |
-| 英文，调整用 | 121,088 | 0.07 | 0.14 |
-| 英文，留出 | 45,497 | 0.18 | 0 |
-| 简体，调整用 | 99,979 | 0.09 | 0.09 |
-| 简体，留出 | 52,180 | 0.17 | 0 |
-| 繁体，调整用 | 23,216 | 0.09 | 0 |
-| 繁体，留出 | 41,711 | 0.10 | 0 |
-
-简体中文第一次测量没有达标：0.67，全部来自同一本教材。之后删掉了两个属于普通用语的条目，
-把那一轮的项目改作调整用，再用三本没用过的书测量了一次。繁体项目随后也重新测量。
-
-项目名单见[英文版](README.md#how-often-it-is-wrong)。
-
-它能抓到东西吗？下面是至少有一条套话报告的回答所占比例，样本来自
-[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese) 和
-[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)：
-
-| 回答来自 | 英文 | 中文 |
-| --- | ---: | ---: |
-| 人类（HC3） | 1.0% | 0.5% |
-| 早期 ChatGPT（HC3） | 18.4% | 5.9% |
-| GPT-3.5 Turbo | 15.0% | 10.0% |
-| GPT-4 和 GPT-4 Turbo | 17.4% | 9.3% |
-| GPT-4o | 9.5% | 1.8% |
-| GPT-4o mini | 6.1% | 9.2% |
-| o1-preview 和 o1-mini | 15.5% | 16.8% |
-| GPT-4.1 mini | 3.5% | 1.0% |
-
-大多数 AI 回答不会触发报告。每个数字基于 2,000 到 4,000 条回答，但中文的 GPT-4、GPT-4o mini、
-GPT-4.1 mini 和 o1 只有 589、368、480 和 143 条。各行的篇幅和话题并不相同。
+| 文档 | 行数 | 套话 | 表情符号 | 粗体标签 |
+| --- | ---: | ---: | ---: | ---: |
+| 英文，调整用 | 121,088 | 0.08 | 0.14 | 0.29 |
+| 英文，留出 | 45,497 | 0.22 | 0 | 0.04 |
+| 简体，调整用 | 99,979 | 0.14 | 0.09 | 0.17 |
+| 简体，留出 | 52,180 | 0.17 | 0 | 0.02 |
+| 繁体，调整用 | 23,216 | 0.09 | 0 | 0.09 |
+| 繁体，留出 | 41,711 | 0.05 | 0 | 0 |
 
 ## 限制
 
-- 跨行的短语找不到。
+- 跨行的短语，以及中间夹着链接或代码的短语，找不到。
+- 检查其他语言的文章时请设置 `languages`，例如 “no” 在西班牙语和葡萄牙语里是常用词。
 - 在 markdownlint 0.38.0 到 0.42.2 上测试过。
-- 试过第三条规则：列表每一项都以粗体标签开头。人写的文档里这种列表太多，所以去掉了。
 
 ## 参与
 
-添加短语或新语言只需要改一个数据文件，不用写代码。做法见
-[CONTRIBUTING.md](CONTRIBUTING.md)（英文）。告诉我们哪里误报也同样有用。
+添加短语或新语言只需要改一个数据文件，不用写代码。做法见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
 许可证：[MIT](LICENSE)

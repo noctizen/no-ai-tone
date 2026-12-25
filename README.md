@@ -2,145 +2,138 @@
 
 [简体中文](README.zh-CN.md)
 
-Custom rules for [markdownlint](https://github.com/DavidAnson/markdownlint). They point at stock phrases and
-decorative emoji that make Markdown read like unedited AI output, in English and in Chinese (Simplified and
-Traditional).
+Custom rules for [markdownlint](https://github.com/DavidAnson/markdownlint). They point at layout habits and stock phrases that make Markdown read like unedited AI output, in English and in Chinese (Simplified and Traditional).
 
 Each report is a hint with a position and a reason. You decide what to do.
 
-- It flags style. It **cannot tell who wrote a text**, and people use these phrases too.
+- **This is not an AI detector.** It flags style and cannot tell who wrote a text. People write this way too.
 - It is not made for getting past AI detectors.
 
 ## Example
 
-`sample.md`:
-
 ```markdown
-In today's fast-paced world, builds must be quick. Let's dive in!
+## Features
 
-在当今数字化时代，备份的重要性不言而喻。
+- **Fast**: starts in a second
+- **Small**: one file
+- **Private**: your notes stay on your disk
+- **Simple**: one command
+
+No account, no cloud, no telemetry.
+
+备份的重要性不言而喻。
 ```
 
-Two of the four reports from markdownlint-cli2, with long lines wrapped:
+Real output from markdownlint-cli2, wrapped, without the quoted context:
 
 ```text
-sample.md:1:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
-  [todays-world: A stock opening that fits any subject. Start with yours.]
-  [Context: "In today's fast-paced world"]
-sample.md:3:13 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:3:1 error ai-tone-bold-labels Most items of a list start with a bold label
+  [4 of 4 items start with a bold label. Write plain sentences, or use a table or headings.]
+sample.md:8:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+  [no-x-no-y: A row of things it does not have is an advertising rhythm. Say what it does.]
+sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [goes-without-saying: 说了不言而喻，就不必说；要说，就写出理由。]
-  [Context: "重要性不言而喻"]
 ```
 
 ## Rules
 
-| Rule | Reports |
-| --- | --- |
-| `ai-tone-phrases` | Phrases listed in [languages](languages) |
-| `ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Status marks such as ✅, ❌ and ⚠️ are left alone |
+| Rule | Reports | Where it helps |
+| --- | --- | --- |
+| `ai-tone-bold-labels` | Lists of 4 or more items where at least 80% start with a bold label | Project READMEs of today |
+| `ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Ticks, warning signs, stars, plain shapes and flags are left alone | Some READMEs of today |
+| `ai-tone-phrases` | Phrases listed in [languages](languages) | `No X, no Y` in READMEs of today. The rest mostly finds text from older chat models and pasted chat answers |
 
-Code, HTML comments, link targets, front matter and blockquotes are skipped.
+Skipped: code, math, HTML comments and blocks (such as `<div>`), link targets, front matter and blockquotes.
 
-## Install
+## Quick start
 
-You need Node.js 22 or newer.
-
-### markdownlint-cli2
+You need Node.js 22 or newer. For markdownlint-cli2:
 
 ```sh
 npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 ```
 
-Put this in `.markdownlint-cli2.jsonc`, then run `npx markdownlint-cli2 "**/*.md"`:
+Put this in `.markdownlint-cli2.jsonc`. It turns on only these rules, not the ones built into markdownlint:
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"]
+  "customRules": ["markdownlint-rule-ai-tone"],
+  "config": { "default": false, "ai-tone": true }
 }
 ```
 
+Then run this, which skips `node_modules`:
+
+```sh
+npx markdownlint-cli2 "**/*.md" "#node_modules"
+```
+
+To turn a single rule off, add for example `"ai-tone-emoji": false` to `config`.
+
 ### markdownlint-cli
+
+Put `{ "default": false, "ai-tone": true }` in `.markdownlint.json`, then:
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone "**/*.md"
+npx markdownlint --rules markdownlint-rule-ai-tone --ignore node_modules "**/*.md"
 ```
 
 **VS Code** (not tested): the [markdownlint extension](https://github.com/DavidAnson/vscode-markdownlint) reads the same `.markdownlint-cli2.jsonc` file, so it should show the hints too.
 
 ## Options
 
-These go in your markdownlint configuration. In `.markdownlint-cli2.jsonc` that is the `config` part:
+These go in `.markdownlint.json`, or in the `config` part of `.markdownlint-cli2.jsonc`:
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"],
-  "config": {
-    "ai-tone-phrases": {
-      "languages": ["en"],
-      "allow": ["worth-noting"],
-      "severity": "warning"
-    },
-    "ai-tone-emoji": false
-  }
+  "default": false,
+  "ai-tone": true,
+  "ai-tone-phrases": { "languages": ["en"], "allow": ["lets-dive-in"], "severity": "warning" },
+  "ai-tone-bold-labels": { "min_items": 6 }
 }
 ```
 
 - `languages`: which language files to use. The default is all of them.
 - `allow`: entry ids to ignore. The id is the first word in a report's brackets.
-- `severity` belongs to markdownlint itself. With `"warning"`, a report does not fail your build. Tested with markdownlint 0.42.2.
+- `min_items`: how long a list must be before it is judged. The default is 4.
+- `severity` belongs to markdownlint: with `"warning"`, a report does not fail your build. Tested with 0.42.2.
 
-To silence one place, use markdownlint's own comments, for example `<!-- markdownlint-disable-line ai-tone-phrases -->`.
+A misspelled option or id stops with an error. To silence one place, use markdownlint's own comments, for example `<!-- markdownlint-disable-line ai-tone-phrases -->`.
+
+## What it finds in project READMEs
+
+Share of files with at least one report, on GitHub READMEs set aside until the rules were final. "New" repositories were created in August and September 2026; "old" ones were last pushed in 2016 to 2018, before ChatGPT. We do not know which of the new files were written with AI. The table shows a change in habits, not a hit rate.
+
+| READMEs | Files | Bold labels | Emoji | Phrases | Any rule |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English, new | 425 | 35.3% | 11.3% | 24.9% | 53.6% |
+| English, old | 348 | 4.3% | 0.3% | 3.4% | 7.8% |
+| Chinese, new | 439 | 45.8% | 15.0% | 9.3% | 54.4% |
+| Chinese, old | 200 | 3.0% | 0% | 0% | 3.0% |
+
+Without the `no X, no Y` entries, phrases were found in only 1.4% of the new English files and in none of the Chinese. They do better on chat answers: 18.4% of English and 5.8% of Chinese answers by early ChatGPT, against 1.0% and 0.8% by people ([HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3)). For GPT-4.1 mini it is 3.5% and 0.8% ([WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)).
 
 ## How often it is wrong
 
-Measured on documentation written before ChatGPT (last commit before 2022-11-01) with `scripts/measure.mjs`.
-The numbers are reports per 1,000 non-blank lines, code blocks included; Chinese files with under 10% Chinese
-lines were left out. The target for phrases was 0.5. "Held out" projects were kept aside until the phrase
-lists were final.
+Reports per 1,000 non-blank lines, code included, in the documentation of 28 projects at commits before 2022-11-01. The target was 0.5 or less. Chinese files with under 10% Chinese lines were removed first, by a separate step. Then `scripts/measure.mjs` gives these counts. "Held out" projects were not used for tuning at first, but some rule changes followed after their reports had been read.
 
-| Text | Lines | Phrases | Emoji |
-| --- | ---: | ---: | ---: |
-| English, tuning | 121,088 | 0.07 | 0.14 |
-| English, held out | 45,497 | 0.18 | 0 |
-| Simplified, tuning | 99,979 | 0.09 | 0.09 |
-| Simplified, held out | 52,180 | 0.17 | 0 |
-| Traditional, tuning | 23,216 | 0.09 | 0 |
-| Traditional, held out | 41,711 | 0.10 | 0 |
+| Documentation | Lines | Phrases | Emoji | Bold labels |
+| --- | ---: | ---: | ---: | ---: |
+| English, tuning | 121,088 | 0.08 | 0.14 | 0.29 |
+| English, held out | 45,497 | 0.22 | 0 | 0.04 |
+| Simplified, tuning | 99,979 | 0.14 | 0.09 | 0.17 |
+| Simplified, held out | 52,180 | 0.17 | 0 | 0.02 |
+| Traditional, tuning | 23,216 | 0.09 | 0 | 0.09 |
+| Traditional, held out | 41,711 | 0.05 | 0 | 0 |
 
-Simplified Chinese missed the target at first: 0.67, all from one textbook. Two entries for ordinary phrases
-were dropped, that round moved to tuning, and three books not used before were measured once. The Traditional
-projects were then measured again.
-
-Tuning: rust-lang/book, vuejs/docs, eslint, electron, fastapi, docusaurus; vuejs-translations/docs-zh-cn,
-es6tutorial, advanced-java, ant-design, d2l-zh, apisix; rust-tw/book-tw, Learn-Git-in-30-days, reactjs101,
-automate-with-ansible, docker-tutorial, ipfs-tutorial. Held out: prometheus/docs, jekyll, hugoDocs;
-advanced-go-programming-book, docker_practice, rust-course; JuanitoFatas/Guides, pgsql-tw/gitbook-docs,
-build-web-application-with-golang-zhtw, aszx87410/blog.
-
-Does it catch anything? Share of answers with at least one phrase report, in samples from
-[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3) and
-[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M):
-
-| Answers | English | Chinese |
-| --- | ---: | ---: |
-| People (HC3) | 1.0% | 0.5% |
-| Early ChatGPT (HC3) | 18.4% | 5.9% |
-| GPT-3.5 Turbo | 15.0% | 10.0% |
-| GPT-4 and GPT-4 Turbo | 17.4% | 9.3% |
-| GPT-4o | 9.5% | 1.8% |
-| GPT-4o mini | 6.1% | 9.2% |
-| o1-preview and o1-mini | 15.5% | 16.8% |
-| GPT-4.1 mini | 3.5% | 1.0% |
-
-Most AI answers pass without a report. Each figure covers 2,000 to 4,000 answers, except Chinese GPT-4, GPT-4o
-mini, GPT-4.1 mini and o1 (589, 368, 480 and 143). Length and topic differ between rows.
+English: rust-lang/book, vuejs/docs, eslint, electron, fastapi, docusaurus; held out prometheus/docs, jekyll, hugoDocs. Simplified: vuejs docs-zh-cn, es6tutorial, advanced-java, ant-design, d2l-zh, apisix; held out advanced-go-programming-book, docker_practice, rust-course. Traditional: rust-tw/book-tw, Learn-Git-in-30-days, reactjs101, automate-with-ansible, docker-tutorial, ipfs-tutorial; held out JuanitoFatas/Guides, pgsql-tw/gitbook-docs, build-web-application-with-golang-zhtw, aszx87410/blog.
 
 ## Limits
 
-- A phrase split over two lines is not found.
+- A phrase split over two lines, or by a link or code in the middle, is not found.
+- For text in other languages, set `languages`: "no" is an everyday word in Spanish or Portuguese, for example.
 - Tested with markdownlint 0.38.0 to 0.42.2.
-- A third rule, for lists where every item opens with a bold label, was tried and dropped. People write such lists all the time.
 
 ## Contributing
 
