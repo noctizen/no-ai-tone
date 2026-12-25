@@ -1,7 +1,7 @@
 {
   "name": "markdownlint-rule-ai-tone",
   "version": "0.1.0",
-  "description": "markdownlint rules that point at stock phrases and decorative emoji that read like unedited AI output, in English and Chinese",
+  "description": "markdownlint rules that point at layout habits and stock phrases that read like unedited AI output, in English and Chinese",
   "keywords": [
     "markdownlint-rule",
     "markdownlint",
@@ -12,6 +12,12 @@
   ],
   "license": "MIT",
   "author": "noctizen",
+  "homepage": "https://github.com/noctizen/markdownlint-rule-ai-tone#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noctizen/markdownlint-rule-ai-tone.git"
+  },
+  "bugs": "https://github.com/noctizen/markdownlint-rule-ai-tone/issues",
   "exports": "./index.cjs",
   "files": [
     "index.cjs",
