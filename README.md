@@ -46,7 +46,7 @@ Code, HTML comments, link targets, front matter and blockquotes are skipped.
 
 You need Node.js 22 or newer.
 
-**markdownlint-cli2**
+### markdownlint-cli2
 
 ```sh
 npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
@@ -60,7 +60,7 @@ Put this in `.markdownlint-cli2.jsonc`, then run `npx markdownlint-cli2 "**/*.md
 }
 ```
 
-**markdownlint-cli**
+### markdownlint-cli
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone

@@ -44,7 +44,7 @@ sample.md:3:13 error ai-tone-phrases Formulaic phrase that reads like unedited A
 
 需要 Node.js 22 或更新的版本。
 
-**markdownlint-cli2**
+### markdownlint-cli2
 
 ```sh
 npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
@@ -58,7 +58,7 @@ npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 }
 ```
 
-**markdownlint-cli**
+### markdownlint-cli
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
