@@ -85,10 +85,10 @@
   },
   {
     "id": "todays-world",
-    "pattern": "\\bin today's (?:[\\p{L}-]{1,20},? ){0,3}(?:world|landscape|age|era|environment|society|marketplace)\\b",
+    "pattern": "\\bin today's (?:[\\p{L}-]{1,20} ){0,3}(?:world|landscape|era|society|marketplace)\\b",
     "why": "A stock opening that fits any subject. Start with yours.",
     "bad": ["In today's fast-paced world, builds must be quick.", "Security matters in today's digital landscape."],
-    "good": ["The bug is fixed in today's build.", "In today's meeting we chose a name."]
+    "good": ["The bug is fixed in today's build.", "In today's meeting we chose a name.", "In today's test environment we saw errors.", "In today's lesson, age matters."]
   },
   {
     "id": "ever-evolving",
@@ -162,17 +162,17 @@
   },
   {
     "id": "next-level",
-    "pattern": "\\b(?:take|takes|taking|bring|elevate) (?:your|our|their|the) (?:[\\p{L}-]{1,20} ){1,4}to (?:the next level|new heights)\\b",
+    "pattern": "\\b(?:take|takes|taking|bring|elevate) (?:your|our|their) (?:[\\p{L}-]{1,20} ){1,4}to (?:the next level|new heights)\\b",
     "why": "Hype that names no result. Say what improves.",
     "bad": ["Take your writing to the next level.", "Elevate your team workflow to new heights."],
-    "good": ["Press the arrow to go to the next level of the menu.", "Take your ticket to the next desk."]
+    "good": ["Press the arrow to go to the next level of the menu.", "Take your ticket to the next desk.", "Take the elevator to the next level."]
   },
   {
     "id": "not-just-but",
-    "pattern": "\\b(?:isn't|is not|aren't|are not|it's not|wasn't) (?:just|merely|simply|only) (?:about )?[^.,;:!?—–]{1,60}(?:, |; |\\. | ?[—–] ?| - )(?:it's|it is|they're|they are|this is) (?!also )",
+    "pattern": "\\b(?:isn't|is not|aren't|are not|it's not|wasn't) (?:just|merely|simply|only) (?:about )?[^.,;:!?—–]{1,60}(?:, |; |\\. | ?[—–] ?| - )(?:it's|it is|they're|they are) (?!also )",
     "why": "The \"not just X, it's Y\" frame argues with nobody. Say Y.",
     "bad": ["This isn't just a linter, it's a mindset.", "Testing is not merely a step — it is a culture."],
-    "good": ["This is not just a runtime, it is also a template engine.", "The server is not only slow but also full."]
+    "good": ["This is not just a runtime, it is also a template engine.", "The server is not only slow but also full.", "If the flag is not only set, this is ignored."]
   },
   {
     "id": "no-no-just",
