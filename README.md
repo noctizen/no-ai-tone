@@ -51,7 +51,8 @@ You need Node.js 22 or newer.
 npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 ```
 
-Put this in `.markdownlint-cli2.jsonc`, then run `npx markdownlint-cli2 "**/*.md"`: 
+Put this in `.markdownlint-cli2.jsonc`, then run `npx markdownlint-cli2 "**/*.md"`:
+
 ```json
 {
   "customRules": ["markdownlint-rule-ai-tone"]
