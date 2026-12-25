@@ -2,9 +2,7 @@
 
 [English](README.md)
 
-[markdownlint](https://github.com/DavidAnson/markdownlint) 的自定义规则，用来指出 Markdown 里读起来像
-“AI 写完没改过”的排版习惯和套话。支持英文和中文（简体、繁体）。
-每条报告都是一个提示，带有位置和理由，改不改由你决定。
+[markdownlint](https://github.com/DavidAnson/markdownlint) 的自定义规则，用来指出 Markdown 里读起来像“AI 写完没改过”的排版习惯和套话。支持英文和中文（简体、繁体）。每条报告都是一个提示，带有位置和理由，改不改由你决定。
 
 - **这不是 AI 检测器。** 它只看文风，无法判断文章是谁写的。人也会这样写。
 - 它不是用来绕过 AI 检测的工具。
@@ -39,9 +37,9 @@ sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited A
 
 | 规则 | 报告内容 | 适合哪里 |
 | --- | --- | --- |
-| `ai-tone-bold-labels` | 4 项以上的列表，至少 80% 的项目以粗体标签开头 | 现在的项目 README |
-| `ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。勾叉、警告、星号、色块和国旗除外 | 现在的部分 README |
-| `ai-tone-phrases` | [languages](languages) 目录里列出的套话 | `无需 X，无需 Y` 常见于现在的 README；其余条目主要能找到旧聊天模型的文字和直接贴上的聊天回答 |
+| `ai-tone-bold-labels` | 4 项以上的列表，至少 80% 的项目以粗体标签开头，如 `**快速**：文字` 或 `**快速。** 文字` | 现在的项目 README |
+| `ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。有含义的标记除外，如 ✅、⚠️、⭐、色块和国旗 | 现在的部分 README |
+| `ai-tone-phrases` | [languages](languages) 目录里列出的套话 | `No X, no Y` 和 `无需 X、无需 Y` 见于现在的 README；其余条目主要能找到旧聊天模型的文字和直接贴上的聊天回答 |
 
 会跳过：代码、数学公式、HTML 注释和 HTML 块（如 `<div>`）、链接地址、front matter、引用块。
 
@@ -65,10 +63,12 @@ npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 然后运行下面的命令，它会跳过 `node_modules`：
 
 ```sh
-npx markdownlint-cli2 "**/*.md" "#node_modules"
+npx markdownlint-cli2 "**/*.md" "#**/node_modules"
 ```
 
 想关掉某一条规则，就在 `config` 里加上，例如 `"ai-tone-emoji": false`。
+
+自动生成的更新日志（`* **core:** fix crash`）会被当成粗体标签报告。想跳过它们，就在命令里加上 `"#**/CHANGELOG.md"`；用 markdownlint-cli 时加 `--ignore "**/CHANGELOG.md"`。
 
 ### markdownlint-cli
 
@@ -76,11 +76,10 @@ npx markdownlint-cli2 "**/*.md" "#node_modules"
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone --ignore node_modules "**/*.md"
+npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 
-**VS Code**（未测试）：[markdownlint 扩展](https://github.com/DavidAnson/vscode-markdownlint)
-会读取同一个 `.markdownlint-cli2.jsonc`，按理也能显示提示。
+**VS Code**（未测试）：[markdownlint 扩展](https://github.com/DavidAnson/vscode-markdownlint)会读取同一个 `.markdownlint-cli2.jsonc`，按理也能显示提示。
 
 ## 选项
 
@@ -100,46 +99,39 @@ npx markdownlint --rules markdownlint-rule-ai-tone --ignore node_modules "**/*.m
 - `min_items`：列表至少有多少项才检查，默认 4。
 - `severity` 是 markdownlint 自带的设置。设为 `"warning"` 后，报告不会让构建失败。已在 0.42.2 上测试。
 
-选项或 id 写错时会直接报错。只想关掉某一处时，用 markdownlint 自带的注释，例如
-`<!-- markdownlint-disable-line ai-tone-phrases -->`。
+选项或 id 写错时会直接报错。只想关掉某一处时，用 markdownlint 自带的注释，例如 `<!-- markdownlint-disable-line ai-tone-phrases -->`。
 
 ## 在项目 README 里能找到什么
 
-下表是至少有一条报告的文件比例。这些 GitHub README 在规则定稿之前没有打开过。“新”是 2026 年 8 到 9 月创建的仓库，
-“旧”是最后一次推送在 2016 到 2018 年的仓库，早于 ChatGPT。
-我们不知道新文件里哪些是用 AI 写的，所以这张表说明的是写法变了，不是识别率。
+下表是至少有一条报告的文件比例。这些 GitHub README 在规则定稿之前没有打开过。“新”是 2026 年 6 到 7 月创建的仓库，“旧”是最后一次推送在 2013 到 2018 年的仓库，早于 ChatGPT。我们不知道新文件里哪些是用 AI 写的，所以这张表说明的是写法变了，不是识别率。
 
 | README | 文件数 | 粗体标签 | 表情符号 | 套话 | 任一规则 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 英文，新 | 425 | 35.3% | 11.3% | 24.9% | 53.6% |
-| 英文，旧 | 348 | 4.3% | 0.3% | 3.4% | 7.8% |
-| 中文，新 | 439 | 45.8% | 15.0% | 9.3% | 54.4% |
-| 中文，旧 | 200 | 3.0% | 0% | 0% | 3.0% |
+| 英文，新 | 442 | 53.6% | 15.6% | 20.8% | 64.3% |
+| 英文，旧 | 196 | 3.1% | 0% | 1.5% | 4.6% |
+| 中文，新 | 397 | 53.9% | 27.7% | 3.0% | 62.0% |
+| 中文，旧 | 161 | 1.2% | 0% | 1.2% | 2.5% |
 
-除去 `无需 X，无需 Y` 这类条目，只有 1.4% 的英文新文件出现套话，中文新文件里一个也没有。套话更适合检查聊天回答：
-早期 ChatGPT 的回答里，英文有 18.4%、中文有 5.8% 出现套话，人写的是 1.0% 和 0.8%
-（[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese)）。GPT-4.1 mini 是 3.5% 和 0.8%
-（[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)）。
+除去 `No X, no Y` 和 `无需 X、无需 Y` 这类条目，出现套话的新文件很少：英文 2.0%，中文 0.3%。套话更适合检查聊天回答：早期 ChatGPT 的回答里，英文有 18.4%、中文有 6.0% 出现套话，人写的是 1.0% 和 0.7%（[HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3) 和 [HC3-Chinese](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese)）。GPT-4.1 mini 是 3.5% 和 1.0%（[WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)）。
 
 ## 误报有多少
 
-下表是每 1,000 个非空行的报告数（代码也算行数），来自 28 个项目在 2022-11-01 之前的文档，目标是不超过 0.5。
-中文行不到 10% 的中文项目文件已先用单独的步骤去掉，再用 `scripts/measure.mjs` 统计。“留出”的项目起初没有用来调整，
-但看过结果之后又改过一些规则。项目名单见[英文版](README.md#how-often-it-is-wrong)。
+下表是每 1,000 个非空行的报告数（代码也算行数），来自 28 个项目在 2022-11-01 之前的文档，目标是不超过 0.5。中文行不到 10% 的中文项目文件已先用单独的步骤去掉，再用 `scripts/measure.mjs` 统计。“留出”的项目起初没有用来调整，但看过结果之后又改过一些规则。项目名单见[英文版](README.md#how-often-it-is-wrong)。
 
 | 文档 | 行数 | 套话 | 表情符号 | 粗体标签 |
 | --- | ---: | ---: | ---: | ---: |
-| 英文，调整用 | 121,088 | 0.08 | 0.14 | 0.29 |
-| 英文，留出 | 45,497 | 0.22 | 0 | 0.04 |
-| 简体，调整用 | 99,979 | 0.14 | 0.09 | 0.17 |
-| 简体，留出 | 52,180 | 0.17 | 0 | 0.02 |
-| 繁体，调整用 | 23,216 | 0.09 | 0 | 0.09 |
+| 英文，调整用 | 121,088 | 0.07 | 0.14 | 0.31 |
+| 英文，留出 | 45,497 | 0.20 | 0 | 0.07 |
+| 简体，调整用 | 99,979 | 0.10 | 0.09 | 0.17 |
+| 简体，留出 | 52,180 | 0.11 | 0 | 0.02 |
+| 繁体，调整用 | 23,216 | 0.04 | 0 | 0.09 |
 | 繁体，留出 | 41,711 | 0.05 | 0 | 0 |
 
 ## 限制
 
 - 跨行的短语，以及中间夹着链接或代码的短语，找不到。
-- 检查其他语言的文章时请设置 `languages`，例如 “no” 在西班牙语和葡萄牙语里是常用词。
+- `No changes, no commit.` 这类普通短句也会被报告，因为它们和广告语的写法一样。
+- “no” 在西班牙语和葡萄牙语里是常用词。检查这两种语言的文章时，请设置 `"languages": ["zh"]`，这样会关掉英文套话。
 - 在 markdownlint 0.38.0 到 0.42.2 上测试过。
 
 ## 参与

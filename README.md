@@ -39,8 +39,8 @@ sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited A
 
 | Rule | Reports | Where it helps |
 | --- | --- | --- |
-| `ai-tone-bold-labels` | Lists of 4 or more items where at least 80% start with a bold label | Project READMEs of today |
-| `ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Ticks, warning signs, stars, plain shapes and flags are left alone | Some READMEs of today |
+| `ai-tone-bold-labels` | Lists of 4 or more items where at least 80% start with a bold label, such as `**Fast**: text` or `**Fast.** text` | Project READMEs of today |
+| `ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Marks with a meaning are left alone, such as ✅, ⚠️, ⭐, plain shapes and flags | Some READMEs of today |
 | `ai-tone-phrases` | Phrases listed in [languages](languages) | `No X, no Y` in READMEs of today. The rest mostly finds text from older chat models and pasted chat answers |
 
 Skipped: code, math, HTML comments and blocks (such as `<div>`), link targets, front matter and blockquotes.
@@ -65,10 +65,12 @@ Put this in `.markdownlint-cli2.jsonc`. It turns on only these rules, not the on
 Then run this, which skips `node_modules`:
 
 ```sh
-npx markdownlint-cli2 "**/*.md" "#node_modules"
+npx markdownlint-cli2 "**/*.md" "#**/node_modules"
 ```
 
 To turn a single rule off, add for example `"ai-tone-emoji": false` to `config`.
+
+Generated changelogs (`* **core:** fix crash`) are reported as bold labels. To skip them, add `"#**/CHANGELOG.md"` to the command, or `--ignore "**/CHANGELOG.md"` for markdownlint-cli.
 
 ### markdownlint-cli
 
@@ -76,7 +78,7 @@ Put `{ "default": false, "ai-tone": true }` in `.markdownlint.json`, then:
 
 ```sh
 npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone --ignore node_modules "**/*.md"
+npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 
 **VS Code** (not tested): the [markdownlint extension](https://github.com/DavidAnson/vscode-markdownlint) reads the same `.markdownlint-cli2.jsonc` file, so it should show the hints too.
@@ -103,16 +105,16 @@ A misspelled option or id stops with an error. To silence one place, use markdow
 
 ## What it finds in project READMEs
 
-Share of files with at least one report, on GitHub READMEs set aside until the rules were final. "New" repositories were created in August and September 2026; "old" ones were last pushed in 2016 to 2018, before ChatGPT. We do not know which of the new files were written with AI. The table shows a change in habits, not a hit rate.
+Share of files with at least one report, on GitHub READMEs set aside until the rules were final. "New" repositories were created in June and July 2026; "old" ones were last pushed in 2013 to 2018, before ChatGPT. We do not know which of the new files were written with AI. The table shows a change in habits, not a hit rate.
 
 | READMEs | Files | Bold labels | Emoji | Phrases | Any rule |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| English, new | 425 | 35.3% | 11.3% | 24.9% | 53.6% |
-| English, old | 348 | 4.3% | 0.3% | 3.4% | 7.8% |
-| Chinese, new | 439 | 45.8% | 15.0% | 9.3% | 54.4% |
-| Chinese, old | 200 | 3.0% | 0% | 0% | 3.0% |
+| English, new | 442 | 53.6% | 15.6% | 20.8% | 64.3% |
+| English, old | 196 | 3.1% | 0% | 1.5% | 4.6% |
+| Chinese, new | 397 | 53.9% | 27.7% | 3.0% | 62.0% |
+| Chinese, old | 161 | 1.2% | 0% | 1.2% | 2.5% |
 
-Without the `no X, no Y` entries, phrases were found in only 1.4% of the new English files and in none of the Chinese. They do better on chat answers: 18.4% of English and 5.8% of Chinese answers by early ChatGPT, against 1.0% and 0.8% by people ([HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3)). For GPT-4.1 mini it is 3.5% and 0.8% ([WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)).
+Without the `no X, no Y` entries, phrases were found in only 2.0% of the new English files and 0.3% of the Chinese. They do better on chat answers: 18.4% of English and 6.0% of Chinese answers by early ChatGPT, against 1.0% and 0.7% by people ([HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3) and [HC3-Chinese](https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese)). For GPT-4.1 mini it is 3.5% and 1.0% ([WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)).
 
 ## How often it is wrong
 
@@ -120,11 +122,11 @@ Reports per 1,000 non-blank lines, code included, in the documentation of 28 pro
 
 | Documentation | Lines | Phrases | Emoji | Bold labels |
 | --- | ---: | ---: | ---: | ---: |
-| English, tuning | 121,088 | 0.08 | 0.14 | 0.29 |
-| English, held out | 45,497 | 0.22 | 0 | 0.04 |
-| Simplified, tuning | 99,979 | 0.14 | 0.09 | 0.17 |
-| Simplified, held out | 52,180 | 0.17 | 0 | 0.02 |
-| Traditional, tuning | 23,216 | 0.09 | 0 | 0.09 |
+| English, tuning | 121,088 | 0.07 | 0.14 | 0.31 |
+| English, held out | 45,497 | 0.20 | 0 | 0.07 |
+| Simplified, tuning | 99,979 | 0.10 | 0.09 | 0.17 |
+| Simplified, held out | 52,180 | 0.11 | 0 | 0.02 |
+| Traditional, tuning | 23,216 | 0.04 | 0 | 0.09 |
 | Traditional, held out | 41,711 | 0.05 | 0 | 0 |
 
 English: rust-lang/book, vuejs/docs, eslint, electron, fastapi, docusaurus; held out prometheus/docs, jekyll, hugoDocs. Simplified: vuejs docs-zh-cn, es6tutorial, advanced-java, ant-design, d2l-zh, apisix; held out advanced-go-programming-book, docker_practice, rust-course. Traditional: rust-tw/book-tw, Learn-Git-in-30-days, reactjs101, automate-with-ansible, docker-tutorial, ipfs-tutorial; held out JuanitoFatas/Guides, pgsql-tw/gitbook-docs, build-web-application-with-golang-zhtw, aszx87410/blog.
@@ -132,7 +134,8 @@ English: rust-lang/book, vuejs/docs, eslint, electron, fastapi, docusaurus; held
 ## Limits
 
 - A phrase split over two lines, or by a link or code in the middle, is not found.
-- For text in other languages, set `languages`: "no" is an everyday word in Spanish or Portuguese, for example.
+- Short plain sentences such as `No changes, no commit.` are reported too, because they look the same as advertising lines.
+- For Spanish or Portuguese text, where "no" is an everyday word, set `"languages": ["zh"]`. That turns the English phrases off.
 - Tested with markdownlint 0.38.0 to 0.42.2.
 
 ## Contributing
