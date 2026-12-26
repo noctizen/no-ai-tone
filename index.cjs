@@ -4,7 +4,7 @@
 const { readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const information = new URL("https://github.com/noctizen/markdownlint-rule-ai-tone");
+const information = new URL("https://github.com/noctizen/no-ai-tone");
 
 // Scripts written without spaces between words have no word boundary to check.
 const unspaced = "[\\p{sc=Han}\\p{sc=Hira}\\p{sc=Kana}\\p{sc=Thai}\\p{sc=Lao}\\p{sc=Khmr}\\p{sc=Mymr}]";
@@ -122,17 +122,17 @@ function checkOptionNames(rule, config, known) {
 
 function checkList(name, values, available) {
   if (!Array.isArray(values)) {
-    throw new Error(`ai-tone-phrases: "${name}" must be a list`);
+    throw new Error(`no-ai-tone-phrases: "${name}" must be a list`);
   }
   for (const value of values) {
     if (!available.includes(value)) {
-      throw new Error(`ai-tone-phrases: unknown value "${value}" in "${name}", available: ${available.join(", ")}`);
+      throw new Error(`no-ai-tone-phrases: unknown value "${value}" in "${name}", available: ${available.join(", ")}`);
     }
   }
 }
 
 function selectEntries(config) {
-  checkOptionNames("ai-tone-phrases", config, ["languages", "allow"]);
+  checkOptionNames("no-ai-tone-phrases", config, ["languages", "allow"]);
   const { languages: wanted = [...languages.keys()], allow = [] } = config;
   checkList("languages", wanted, [...languages.keys()]);
   checkList("allow", allow, [...new Set([...languages.values()].flat().map((entry) => entry.id))]);
@@ -140,10 +140,10 @@ function selectEntries(config) {
 }
 
 const phrasesRule = {
-  names: ["ai-tone-phrases"],
+  names: ["no-ai-tone-phrases"],
   description: "Formulaic phrase that reads like unedited AI output",
   information,
-  tags: ["ai-tone"],
+  tags: ["no-ai-tone"],
   parser: "micromark",
   function: (params, onError) => {
     const entries = selectEntries(params.config);
@@ -194,13 +194,13 @@ const meaningful = "[✅❌❎✔✖☑⚠⛔🚫🚧❓❗⭕⭐➕➖🔴🟠�
 const openingEmoji = new RegExp(`^${taskBox}[*_[\\s]*(?!${meaningful})(${emoji})`, "u");
 
 const emojiRule = {
-  names: ["ai-tone-emoji"],
+  names: ["no-ai-tone-emoji"],
   description: "Decorative emoji open several headings or list items",
   information,
-  tags: ["ai-tone"],
+  tags: ["no-ai-tone"],
   parser: "micromark",
   function: (params, onError) => {
-    checkOptionNames("ai-tone-emoji", params.config, []);
+    checkOptionNames("no-ai-tone-emoji", params.config, []);
     const found = [];
     for (const token of walk(params.parsers.micromark.tokens)) {
       const openers = isHeadingText(token) ? [token] : isList(token) ? itemParagraphs(token) : [];
@@ -238,16 +238,16 @@ function hasBoldLabel(paragraph, lines) {
 }
 
 const boldLabelsRule = {
-  names: ["ai-tone-bold-labels"],
+  names: ["no-ai-tone-bold-labels"],
   description: "Most items of a list start with a bold label",
   information,
-  tags: ["ai-tone"],
+  tags: ["no-ai-tone"],
   parser: "micromark",
   function: (params, onError) => {
-    checkOptionNames("ai-tone-bold-labels", params.config, ["min_items"]);
+    checkOptionNames("no-ai-tone-bold-labels", params.config, ["min_items"]);
     const { min_items: minItems = 4 } = params.config;
     if (!Number.isInteger(minItems) || minItems < 2) {
-      throw new Error("ai-tone-bold-labels: \"min_items\" must be a whole number, 2 or more");
+      throw new Error("no-ai-tone-bold-labels: \"min_items\" must be a whole number, 2 or more");
     }
     for (const list of [...walk(params.parsers.micromark.tokens)].filter(isList)) {
       const items = itemParagraphs(list);

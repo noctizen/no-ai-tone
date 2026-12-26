@@ -1,5 +1,5 @@
 {
-  "name": "markdownlint-rule-ai-tone",
+  "name": "no-ai-tone",
   "version": "0.1.0",
   "description": "markdownlint rules that point at layout habits and stock phrases that read like unedited AI output, in English and Chinese",
   "keywords": [
@@ -12,12 +12,12 @@
   ],
   "license": "MIT",
   "author": "noctizen",
-  "homepage": "https://github.com/noctizen/markdownlint-rule-ai-tone#readme",
+  "homepage": "https://github.com/noctizen/no-ai-tone#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/noctizen/markdownlint-rule-ai-tone.git"
+    "url": "git+https://github.com/noctizen/no-ai-tone.git"
   },
-  "bugs": "https://github.com/noctizen/markdownlint-rule-ai-tone/issues",
+  "bugs": "https://github.com/noctizen/no-ai-tone/issues",
   "exports": "./index.cjs",
   "files": [
     "index.cjs",

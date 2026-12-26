@@ -1,4 +1,4 @@
-# markdownlint-rule-ai-tone
+# no-ai-tone
 
 [English](README.md)
 
@@ -25,11 +25,11 @@ No account, no cloud, no telemetry.
 markdownlint-cli2 的真实输出（已折行，省略了引用的原文）：
 
 ```text
-sample.md:3:1 error ai-tone-bold-labels Most items of a list start with a bold label
+sample.md:3:1 error no-ai-tone-bold-labels Most items of a list start with a bold label
   [4 of 4 items start with a bold label. Write plain sentences, or use a table or headings.]
-sample.md:8:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:8:1 error no-ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [no-x-no-y: A row of things it does not have is an advertising rhythm. Say what it does.]
-sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:10:4 error no-ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [goes-without-saying: 说了不言而喻，就不必说；要说，就写出理由。]
 ```
 
@@ -37,9 +37,9 @@ sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited A
 
 | 规则 | 报告内容 | 适合哪里 |
 | --- | --- | --- |
-| `ai-tone-bold-labels` | 4 项以上的列表，至少 80% 的项目以粗体标签开头，如 `**快速**：文字` 或 `**快速。** 文字` | 现在的项目 README |
-| `ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。有含义的标记除外，如 ✅、⚠️、⭐、色块和国旗 | 现在的部分 README |
-| `ai-tone-phrases` | [languages](languages) 目录里列出的套话 | `No X, no Y` 和 `无需 X、无需 Y` 见于现在的 README；其余条目主要能找到旧聊天模型的文字和直接贴上的聊天回答 |
+| `no-ai-tone-bold-labels` | 4 项以上的列表，至少 80% 的项目以粗体标签开头，如 `**快速**：文字` 或 `**快速。** 文字` | 现在的项目 README |
+| `no-ai-tone-emoji` | 标题或列表项开头的装饰性表情符号，同一文件出现 3 次才报告。有含义的标记除外，如 ✅、⚠️、⭐、色块和国旗 | 现在的部分 README |
+| `no-ai-tone-phrases` | [languages](languages) 目录里列出的套话 | `No X, no Y` 和 `无需 X、无需 Y` 见于现在的 README；其余条目主要能找到旧聊天模型的文字和直接贴上的聊天回答 |
 
 会跳过：代码、数学公式、HTML 注释和 HTML 块（如 `<div>`）、链接地址、front matter、引用块。
 
@@ -48,15 +48,15 @@ sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited A
 需要 Node.js 22 或更新的版本。使用 markdownlint-cli2：
 
 ```sh
-npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
+npm install --save-dev markdownlint-cli2 no-ai-tone
 ```
 
 把下面的内容写进 `.markdownlint-cli2.jsonc`。它只打开这几条规则，不打开 markdownlint 自带的规则：
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"],
-  "config": { "default": false, "ai-tone": true }
+  "customRules": ["no-ai-tone"],
+  "config": { "default": false, "no-ai-tone": true }
 }
 ```
 
@@ -66,17 +66,17 @@ npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
 npx markdownlint-cli2 "**/*.md" "#**/node_modules"
 ```
 
-想关掉某一条规则，就在 `config` 里加上，例如 `"ai-tone-emoji": false`。
+想关掉某一条规则，就在 `config` 里加上，例如 `"no-ai-tone-emoji": false`。
 
 自动生成的更新日志（`* **core:** fix crash`）会被当成粗体标签报告。想跳过它们，就在命令里加上 `"#**/CHANGELOG.md"`；用 markdownlint-cli 时加 `--ignore "**/CHANGELOG.md"`。
 
 ### markdownlint-cli
 
-把 `{ "default": false, "ai-tone": true }` 写进 `.markdownlint.json`，然后运行：
+把 `{ "default": false, "no-ai-tone": true }` 写进 `.markdownlint.json`，然后运行：
 
 ```sh
-npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**" "**/*.md"
+npm install --save-dev markdownlint-cli no-ai-tone
+npx markdownlint --rules no-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 
 **VS Code**（未测试）：[markdownlint 扩展](https://github.com/DavidAnson/vscode-markdownlint)会读取同一个 `.markdownlint-cli2.jsonc`，按理也能显示提示。
@@ -88,9 +88,9 @@ npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**"
 ```json
 {
   "default": false,
-  "ai-tone": true,
-  "ai-tone-phrases": { "languages": ["zh"], "allow": ["lets-dive-in"], "severity": "warning" },
-  "ai-tone-bold-labels": { "min_items": 6 }
+  "no-ai-tone": true,
+  "no-ai-tone-phrases": { "languages": ["zh"], "allow": ["lets-dive-in"], "severity": "warning" },
+  "no-ai-tone-bold-labels": { "min_items": 6 }
 }
 ```
 
@@ -99,7 +99,7 @@ npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**"
 - `min_items`：列表至少有多少项才检查，默认 4。
 - `severity` 是 markdownlint 自带的设置。设为 `"warning"` 后，报告不会让构建失败。已在 0.42.2 上测试。
 
-选项或 id 写错时会直接报错。只想关掉某一处时，用 markdownlint 自带的注释，例如 `<!-- markdownlint-disable-line ai-tone-phrases -->`。
+选项或 id 写错时会直接报错。只想关掉某一处时，用 markdownlint 自带的注释，例如 `<!-- markdownlint-disable-line no-ai-tone-phrases -->`。
 
 ## 在项目 README 里能找到什么
 

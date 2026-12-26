@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { lint } from "markdownlint/promise";
 import rules from "../index.cjs";
 
-async function check(text, config = { "ai-tone-phrases": true }) {
+async function check(text, config = { "no-ai-tone-phrases": true }) {
   const results = await lint({ strings: { text }, config: { default: false, ...config }, customRules: rules });
   return results.text;
 }
@@ -133,7 +133,7 @@ test("a report names the entry, the reason and the words", async () => {
 
 test("options: languages and allow", async () => {
   const text = "Let's dive in.\n\n备份的重要性不言而喻。";
-  const lines = async (options) => (await check(text, { "ai-tone-phrases": options })).map((r) => r.lineNumber);
+  const lines = async (options) => (await check(text, { "no-ai-tone-phrases": options })).map((r) => r.lineNumber);
   assert.deepEqual(await lines(true), [1, 3]);
   assert.deepEqual(await lines({ languages: ["en"] }), [1]);
   assert.deepEqual(await lines({ languages: ["zh"] }), [3]);
@@ -143,12 +143,12 @@ test("options: languages and allow", async () => {
 });
 
 test("inline comments switch the rule off", async () => {
-  assert.deepEqual(await check("<!-- markdownlint-disable ai-tone-phrases -->\n\nLet's dive in."), []);
-  assert.deepEqual(await check("Let's dive in. <!-- markdownlint-disable-line ai-tone-phrases -->"), []);
+  assert.deepEqual(await check("<!-- markdownlint-disable no-ai-tone-phrases -->\n\nLet's dive in."), []);
+  assert.deepEqual(await check("Let's dive in. <!-- markdownlint-disable-line no-ai-tone-phrases -->"), []);
 });
 
 test("emoji are reported from the third heading or list item on", async () => {
-  const emoji = { "ai-tone-emoji": true };
+  const emoji = { "no-ai-tone-emoji": true };
   assert.deepEqual(places(await check("# 🚀 A\n\n- ✨ b\n- **🔥 c**", emoji)), [[1, 3, 2], [3, 3, 1], [4, 5, 2]]);
   const quiet = [
     "# 🚀 A\n\n- ✨ b\n- c",
@@ -165,7 +165,7 @@ test("emoji are reported from the third heading or list item on", async () => {
 });
 
 test("emoji: marks, shapes and flags are not decoration, task items count", async () => {
-  const emoji = { "ai-tone-emoji": true };
+  const emoji = { "no-ai-tone-emoji": true };
   assert.equal((await check("- [x] 🚀 a\n- [ ] ✨ b\n- 🔥 c", emoji)).length, 3);
   for (const text of [
     "- 🇺🇸 English\n- 🇫🇷 Français\n- 🇯🇵 日本語",
@@ -175,7 +175,7 @@ test("emoji: marks, shapes and flags are not decoration, task items count", asyn
   }
 });
 
-const labels = (options) => ({ "ai-tone-bold-labels": options });
+const labels = (options) => ({ "no-ai-tone-bold-labels": options });
 const labelledList = (count) => "- **Label**: text\n".repeat(count);
 
 test("bold labels: one report on the first item, with counts and advice", async () => {
@@ -223,9 +223,9 @@ test("bold labels: nested lists are judged on their own", async () => {
 
 test("mistakes in the options stop with a clear message", async () => {
   const cases = [
-    [{ "ai-tone-phrases": { alow: [] } }, /unknown option "alow", available: languages, allow/],
-    [{ "ai-tone-phrases": { allow: ["lets-dive"] } }, /unknown value "lets-dive" in "allow"/],
-    [{ "ai-tone-emoji": { allow: [] } }, /ai-tone-emoji: unknown option "allow", available: none/],
+    [{ "no-ai-tone-phrases": { alow: [] } }, /unknown option "alow", available: languages, allow/],
+    [{ "no-ai-tone-phrases": { allow: ["lets-dive"] } }, /unknown value "lets-dive" in "allow"/],
+    [{ "no-ai-tone-emoji": { allow: [] } }, /no-ai-tone-emoji: unknown option "allow", available: none/],
     [labels({ minItems: 4 }), /unknown option "minItems", available: min_items/],
     [labels({ min_items: "4" }), /"min_items" must be a whole number, 2 or more/],
     [labels({ min_items: 1 }), /"min_items" must be a whole number, 2 or more/]
@@ -233,11 +233,11 @@ test("mistakes in the options stop with a clear message", async () => {
   for (const [config, message] of cases) {
     await assert.rejects(check("Text", config), message);
   }
-  assert.equal((await check("Let's dive in.", { "ai-tone-phrases": { severity: "warning" } })).length, 1);
+  assert.equal((await check("Let's dive in.", { "no-ai-tone-phrases": { severity: "warning" } })).length, 1);
 });
 
 test("a punctuation mistake in a language file names the file", () => {
-  const folder = mkdtempSync(join(tmpdir(), "ai-tone-test-"));
+  const folder = mkdtempSync(join(tmpdir(), "no-ai-tone-test-"));
   try {
     copyFileSync(new URL("../index.cjs", import.meta.url), join(folder, "index.cjs"));
     mkdirSync(join(folder, "languages"));
@@ -254,6 +254,6 @@ test("this repository's own Markdown passes", async () => {
   assert.ok(names.includes("README.md"));
   for (const name of names) {
     const text = readFileSync(new URL(name, root), "utf8");
-    assert.deepEqual(await check(text, { "ai-tone": true }), [], name);
+    assert.deepEqual(await check(text, { "no-ai-tone": true }), [], name);
   }
 });

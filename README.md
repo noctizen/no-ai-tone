@@ -1,4 +1,4 @@
-# markdownlint-rule-ai-tone
+# no-ai-tone
 
 [简体中文](README.zh-CN.md)
 
@@ -27,11 +27,11 @@ No account, no cloud, no telemetry.
 Real output from markdownlint-cli2, wrapped, without the quoted context:
 
 ```text
-sample.md:3:1 error ai-tone-bold-labels Most items of a list start with a bold label
+sample.md:3:1 error no-ai-tone-bold-labels Most items of a list start with a bold label
   [4 of 4 items start with a bold label. Write plain sentences, or use a table or headings.]
-sample.md:8:1 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:8:1 error no-ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [no-x-no-y: A row of things it does not have is an advertising rhythm. Say what it does.]
-sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited AI output
+sample.md:10:4 error no-ai-tone-phrases Formulaic phrase that reads like unedited AI output
   [goes-without-saying: 说了不言而喻，就不必说；要说，就写出理由。]
 ```
 
@@ -39,9 +39,9 @@ sample.md:10:4 error ai-tone-phrases Formulaic phrase that reads like unedited A
 
 | Rule | Reports | Where it helps |
 | --- | --- | --- |
-| `ai-tone-bold-labels` | Lists of 4 or more items where at least 80% start with a bold label, such as `**Fast**: text` or `**Fast.** text` | Project READMEs of today |
-| `ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Marks with a meaning are left alone, such as ✅, ⚠️, ⭐, plain shapes and flags | Some READMEs of today |
-| `ai-tone-phrases` | Phrases listed in [languages](languages) | `No X, no Y` in READMEs of today. The rest mostly finds text from older chat models and pasted chat answers |
+| `no-ai-tone-bold-labels` | Lists of 4 or more items where at least 80% start with a bold label, such as `**Fast**: text` or `**Fast.** text` | Project READMEs of today |
+| `no-ai-tone-emoji` | Decorative emoji that open headings or list items, once a file does it 3 times. Marks with a meaning are left alone, such as ✅, ⚠️, ⭐, plain shapes and flags | Some READMEs of today |
+| `no-ai-tone-phrases` | Phrases listed in [languages](languages) | `No X, no Y` in READMEs of today. The rest mostly finds text from older chat models and pasted chat answers |
 
 Skipped: code, math, HTML comments and blocks (such as `<div>`), link targets, front matter and blockquotes.
 
@@ -50,15 +50,15 @@ Skipped: code, math, HTML comments and blocks (such as `<div>`), link targets, f
 You need Node.js 22 or newer. For markdownlint-cli2:
 
 ```sh
-npm install --save-dev markdownlint-cli2 markdownlint-rule-ai-tone
+npm install --save-dev markdownlint-cli2 no-ai-tone
 ```
 
 Put this in `.markdownlint-cli2.jsonc`. It turns on only these rules, not the ones built into markdownlint:
 
 ```json
 {
-  "customRules": ["markdownlint-rule-ai-tone"],
-  "config": { "default": false, "ai-tone": true }
+  "customRules": ["no-ai-tone"],
+  "config": { "default": false, "no-ai-tone": true }
 }
 ```
 
@@ -68,17 +68,17 @@ Then run this, which skips `node_modules`:
 npx markdownlint-cli2 "**/*.md" "#**/node_modules"
 ```
 
-To turn a single rule off, add for example `"ai-tone-emoji": false` to `config`.
+To turn a single rule off, add for example `"no-ai-tone-emoji": false` to `config`.
 
 Generated changelogs (`* **core:** fix crash`) are reported as bold labels. To skip them, add `"#**/CHANGELOG.md"` to the command, or `--ignore "**/CHANGELOG.md"` for markdownlint-cli.
 
 ### markdownlint-cli
 
-Put `{ "default": false, "ai-tone": true }` in `.markdownlint.json`, then:
+Put `{ "default": false, "no-ai-tone": true }` in `.markdownlint.json`, then:
 
 ```sh
-npm install --save-dev markdownlint-cli markdownlint-rule-ai-tone
-npx markdownlint --rules markdownlint-rule-ai-tone --ignore "**/node_modules/**" "**/*.md"
+npm install --save-dev markdownlint-cli no-ai-tone
+npx markdownlint --rules no-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 
 **VS Code** (not tested): the [markdownlint extension](https://github.com/DavidAnson/vscode-markdownlint) reads the same `.markdownlint-cli2.jsonc` file, so it should show the hints too.
@@ -90,9 +90,9 @@ These go in `.markdownlint.json`, or in the `config` part of `.markdownlint-cli2
 ```json
 {
   "default": false,
-  "ai-tone": true,
-  "ai-tone-phrases": { "languages": ["en"], "allow": ["lets-dive-in"], "severity": "warning" },
-  "ai-tone-bold-labels": { "min_items": 6 }
+  "no-ai-tone": true,
+  "no-ai-tone-phrases": { "languages": ["en"], "allow": ["lets-dive-in"], "severity": "warning" },
+  "no-ai-tone-bold-labels": { "min_items": 6 }
 }
 ```
 
@@ -101,7 +101,7 @@ These go in `.markdownlint.json`, or in the `config` part of `.markdownlint-cli2
 - `min_items`: how long a list must be before it is judged. The default is 4.
 - `severity` belongs to markdownlint: with `"warning"`, a report does not fail your build. Tested with 0.42.2.
 
-A misspelled option or id stops with an error. To silence one place, use markdownlint's own comments, for example `<!-- markdownlint-disable-line ai-tone-phrases -->`.
+A misspelled option or id stops with an error. To silence one place, use markdownlint's own comments, for example `<!-- markdownlint-disable-line no-ai-tone-phrases -->`.
 
 ## What it finds in project READMEs
 

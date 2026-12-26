@@ -37,7 +37,7 @@ for (const file of files) {
   const results = await lint({ strings: { file: content }, config, customRules: rules, noInlineConfig: true });
   filesWithReports += results.file.length > 0 ? 1 : 0;
   for (const { ruleNames, errorDetail, lineNumber } of results.file) {
-    const entry = ruleNames[0] === "ai-tone-phrases" ? errorDetail.split(":")[0] : undefined;
+    const entry = ruleNames[0] === "no-ai-tone-phrases" ? errorDetail.split(":")[0] : undefined;
     count(ruleNames[0], file);
     if (entry) {
       count(`${ruleNames[0]} ${entry}`, file);

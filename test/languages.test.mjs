@@ -12,7 +12,7 @@ const files = readdirSync(folder).map((name) => [name, JSON.parse(readFileSync(n
 async function reportedIds(sentence) {
   const { text } = await lint({
     strings: { text: sentence },
-    config: { default: false, "ai-tone-phrases": true },
+    config: { default: false, "no-ai-tone-phrases": true },
     customRules: rules
   });
   return text.map((report) => report.errorDetail.split(":")[0]);
