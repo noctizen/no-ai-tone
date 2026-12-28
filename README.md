@@ -47,10 +47,18 @@ Skipped: code, math, HTML comments and blocks (such as `<div>`), link targets, f
 
 ## Quick start
 
-You need Node.js 22 or newer. For markdownlint-cli2:
+You need Node.js 22 or newer. The package is not on npm yet, so these steps install it from its [GitHub release](https://github.com/noctizen/no-ai-tone/releases).
+
+npm 12 refuses packages from a web address unless the project allows them. Add this line to `.npmrc` next to your `package.json` (create the file if needed) and commit it. It allows the web addresses your own `package.json` lists, not those that other packages bring in:
+
+```ini
+allow-remote=root
+```
+
+For markdownlint-cli2:
 
 ```sh
-npm install --save-dev markdownlint-cli2 no-ai-tone
+npm install --save-dev markdownlint-cli2 https://github.com/noctizen/no-ai-tone/releases/download/v0.1.0/no-ai-tone-0.1.0.tgz
 ```
 
 Put this in `.markdownlint-cli2.jsonc`. It turns on only these rules, not the ones built into markdownlint:
@@ -74,10 +82,10 @@ Generated changelogs (`* **core:** fix crash`) are reported as bold labels. To s
 
 ### markdownlint-cli
 
-Put `{ "default": false, "no-ai-tone": true }` in `.markdownlint.json`, then:
+Set up `.npmrc` as above and put `{ "default": false, "no-ai-tone": true }` in `.markdownlint.json`, then:
 
 ```sh
-npm install --save-dev markdownlint-cli no-ai-tone
+npm install --save-dev markdownlint-cli https://github.com/noctizen/no-ai-tone/releases/download/v0.1.0/no-ai-tone-0.1.0.tgz
 npx markdownlint --rules no-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 
