@@ -45,18 +45,10 @@ sample.md:10:4 error no-ai-tone-phrases Formulaic phrase that reads like unedite
 
 ## 快速开始
 
-需要 Node.js 22 或更新的版本。这个包还没有发布到 npm，下面的步骤从 [GitHub 发布页](https://github.com/noctizen/no-ai-tone/releases)安装。
-
-npm 12 默认拒绝从网址安装的包，要由项目自己允许。在 `package.json` 旁边的 `.npmrc` 里加上这一行（没有就新建），并提交到仓库。它放行你自己的 `package.json` 里列出的网址，不包括其他包带进来的网址：
-
-```ini
-allow-remote=root
-```
-
-使用 markdownlint-cli2：
+需要 Node.js 22 或更新的版本。使用 markdownlint-cli2：
 
 ```sh
-npm install --save-dev markdownlint-cli2 https://github.com/noctizen/no-ai-tone/releases/download/v0.1.0/no-ai-tone-0.1.0.tgz
+npm install --save-dev markdownlint-cli2 no-ai-tone
 ```
 
 把下面的内容写进 `.markdownlint-cli2.jsonc`。它只打开这几条规则，不打开 markdownlint 自带的规则：
@@ -80,10 +72,10 @@ npx markdownlint-cli2 "**/*.md" "#**/node_modules"
 
 ### markdownlint-cli
 
-先照上面写好 `.npmrc`，再把 `{ "default": false, "no-ai-tone": true }` 写进 `.markdownlint.json`，然后运行：
+把 `{ "default": false, "no-ai-tone": true }` 写进 `.markdownlint.json`，然后运行：
 
 ```sh
-npm install --save-dev markdownlint-cli https://github.com/noctizen/no-ai-tone/releases/download/v0.1.0/no-ai-tone-0.1.0.tgz
+npm install --save-dev markdownlint-cli no-ai-tone
 npx markdownlint --rules no-ai-tone --ignore "**/node_modules/**" "**/*.md"
 ```
 

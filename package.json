@@ -1,6 +1,6 @@
 {
   "name": "no-ai-tone",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "markdownlint rules that point at layout habits and stock phrases that read like unedited AI output, in English and Chinese",
   "keywords": [
     "markdownlint-rule",
