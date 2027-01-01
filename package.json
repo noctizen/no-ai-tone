@@ -22,7 +22,7 @@
   "files": [
     "index.cjs",
     "languages",
-    "README.zh-CN.md"
+    "README-zh-CN.md"
   ],
   "scripts": {
     "test": "node --test"

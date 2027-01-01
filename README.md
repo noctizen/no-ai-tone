@@ -1,6 +1,6 @@
 # no-ai-tone
 
-[简体中文](README.zh-CN.md)
+[简体中文](README-zh-CN.md)
 
 Custom rules for [markdownlint](https://github.com/DavidAnson/markdownlint). They point at layout habits and stock phrases that make Markdown read like unedited AI output, in English and in Chinese (Simplified and Traditional).
 

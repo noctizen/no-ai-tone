@@ -257,3 +257,9 @@ test("this repository's own Markdown passes", async () => {
     assert.deepEqual(await check(text, { "no-ai-tone": true }), [], name);
   }
 });
+
+test("npm shows the English README", () => {
+  // npm shows the first file it finds named README or README.*, so only one file may match.
+  const names = readdirSync(new URL("../", import.meta.url)).filter((name) => /^readme(\.|$)/iu.test(name));
+  assert.deepEqual(names, ["README.md"]);
+});
